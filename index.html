@@ -19198,7 +19198,7 @@ function auResumoLinha(email,ano){
 }
 function auResumoDados(){
   const ano=_auRes.ano,q=(_auRes.q||'').toLowerCase();
-  return fjUtilizadores.filter(u=>u.email).filter(u=>{
+  return fjUtilizadores.filter(u=>u.email&&auGestaoAtiva(u.email)).filter(u=>{
     if(_auRes.area&&auAreaDeEmail(u.email)!==_auRes.area)return false;
     if(q&&!(u.titulo||'').toLowerCase().includes(q)&&!u.email.includes(q))return false;
     return true;
@@ -19209,7 +19209,7 @@ function auRenderResumo(){
   const wrap=document.getElementById('au-resumo-wrap');if(!wrap)return;
   const anoAt=new Date().getFullYear();
   const anos=[...new Set([anoAt-1,anoAt,anoAt+1,_auRes.ano])].sort();
-  const areas=[...new Set(fjUtilizadores.filter(u=>u.email).map(u=>auAreaDeEmail(u.email)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const areas=[...new Set(fjUtilizadores.filter(u=>u.email&&auGestaoAtiva(u.email)).map(u=>auAreaDeEmail(u.email)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   const dados=auResumoDados();
   const tot={};['direito','gozados','marcados','pendentes','disponiveis','compDisp','compGoz','doenca','outras','total'].forEach(k=>{tot[k]=auResR(dados.reduce((s,d)=>s+d.r[k],0));});
   const th='padding:7px 8px;font-size:11px;text-transform:uppercase;color:var(--text2);text-align:right;white-space:nowrap';
@@ -19483,7 +19483,8 @@ function auRenderCfg(){
   });
   const optUsers=(sel,excl)=>users.filter(u=>u.email!==excl).map(u=>`<option value="${u.email}" ${u.email===sel?'selected':''}>${u.titulo||u.email}</option>`).join('');
   const resp=AU_CFG.respRH;
-  const linhasN1=lista.map(u=>`<tr>
+  const linhasN1=lista.map(u=>`<tr style="${auGestaoAtiva(u.email)?'':'opacity:.55'}">
+      <td style="padding:6px 8px;text-align:center"><input type="checkbox" ${auGestaoAtiva(u.email)?'checked':''} onchange="auSaveAtivo('${u.email}',this.checked)" title="Desmarcar para tirar esta conta da gestão de RH"></td>
       <td style="padding:6px 8px;font-weight:500">${u.titulo||u.email}</td>
       <td style="padding:6px 8px;color:var(--text3)">${auAreaDeEmail(u.email)||'—'}</td>
       <td style="padding:6px 8px"><select class="flt" style="min-width:240px" onchange="auSaveN1('${u.email}',this.value)">
@@ -19494,8 +19495,8 @@ function auRenderCfg(){
   const linhasSaldo=lista.map(u=>{
     const s=AU_SALDOS.find(x=>x.email===u.email&&x.ano===ano);
     const sd=auGetSaldo(u.email,ano);
-    return `<tr data-email="${u.email}">
-      <td style="padding:6px 8px;font-weight:500">${u.titulo||u.email}</td>
+    return `<tr data-email="${u.email}" style="${auGestaoAtiva(u.email)?'':'opacity:.55'}">
+      <td style="padding:6px 8px;font-weight:500">${u.titulo||u.email}${auGestaoAtiva(u.email)?'':' <span style="font-size:10px;color:var(--text3)">(fora da gestão)</span>'}</td>
       <td style="padding:6px 8px"><input type="number" class="au-sd-dir" min="0" max="60" step="0.5" ${auSouPE()?'':'disabled'} value="${s?s.direito:''}" placeholder="22" style="width:70px" onchange="auSaveSaldoLinha(this)"></td>
       <td style="padding:6px 8px"><input type="number" class="au-sd-tr" min="-30" max="30" step="0.5" ${auSouPE()?'':'disabled'} value="${s?s.transitados:0}" style="width:70px" onchange="auSaveSaldoLinha(this)"></td>
       <td style="padding:6px 8px;text-align:right">${sd.used}</td>
@@ -19513,14 +19514,21 @@ function auRenderCfg(){
       </div>
     </div>
     <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px">Entidade empregadora (mapa de férias oficial)</div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;font-size:12px;color:var(--text2)">
+        <label>NIPC<br><input type="text" class="flt" style="width:140px" value="${(auCfgGet('AU_EmpNIPC','')||'').replace(/"/g,'&quot;')}" onchange="auSaveCfgGeral('AU_EmpNIPC',this.value)"></label>
+        <label>Sede<br><input type="text" class="flt" style="width:420px;max-width:100%" placeholder="Rua, código postal e localidade" value="${(auCfgGet('AU_EmpSede','')||'').replace(/"/g,'&quot;')}" onchange="auSaveCfgGeral('AU_EmpSede',this.value)"></label>
+      </div>
+    </div>
+    <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px">
       <div style="font-size:13px;font-weight:600;margin-bottom:4px">Responsável de RH da plataforma (2.º nível)</div>
       <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Dá sempre a segunda aprovação, para toda a estrutura (férias, compensações e outras ausências). Se não for definido, é o Presidente Executivo.</div>
       <select class="flt" style="min-width:260px" onchange="auSaveRespRH(this.value)"><option value="">— Presidente Executivo (por omissão) —</option>${optUsers(resp,'')}</select>
     </div>
     <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px">
       <div style="font-size:13px;font-weight:600;margin-bottom:4px">Quem aprova as férias e ausências de cada colaborador (1.º nível)</div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Sem aprovador de 1.º nível, o pedido vai direto ao responsável de RH e a aprovação dele é a única. A pesquisa e o filtro de área acima aplicam-se a esta lista.</div>
-      <div class="table-wrap"><table style="width:100%;font-size:12px"><thead><tr><th style="text-align:left;padding:6px 8px">Colaborador</th><th style="text-align:left;padding:6px 8px">Área</th><th style="text-align:left;padding:6px 8px">Aprovador</th><th style="text-align:left;padding:6px 8px">Delegação (feriado municipal)</th><th style="text-align:left;padding:6px 8px">Função (folha de ponto)</th></tr></thead><tbody>${linhasN1||'<tr><td colspan="5" class="empty">Sem colaboradores.</td></tr>'}</tbody></table></div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">As contas desmarcadas em "Na gestão de RH" (CAdm, contas de teste ou genéricas, por exemplo) deixam de aparecer no mapa de férias, no resumo e nos saldos, e ficam fora do mapa oficial. Sem aprovador de 1.º nível, o pedido vai direto ao responsável de RH e a aprovação dele é a única. A pesquisa e o filtro de área acima aplicam-se a esta lista.</div>
+      <div class="table-wrap"><table style="width:100%;font-size:12px"><thead><tr><th style="text-align:center;padding:6px 8px">Na gestão de RH</th><th style="text-align:left;padding:6px 8px">Colaborador</th><th style="text-align:left;padding:6px 8px">Área</th><th style="text-align:left;padding:6px 8px">Aprovador</th><th style="text-align:left;padding:6px 8px">Delegação (feriado municipal)</th><th style="text-align:left;padding:6px 8px">Função (folha de ponto)</th></tr></thead><tbody>${linhasN1||'<tr><td colspan="6" class="empty">Sem colaboradores.</td></tr>'}</tbody></table></div>
     </div>
     <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
@@ -19560,7 +19568,7 @@ async function auSaveSaldoLinha(inputEl){
 async function auCarregarAno(){
   if(!auSouPE()){showNotif('Só o Presidente Executivo pode carregar os dias de férias.','error');return;}
   const ano=parseInt(document.getElementById('au-ff-adm-ano')?.value)||new Date().getFullYear();
-  const faltam=fjUtilizadores.filter(u=>u.email&&!AU_SALDOS.some(s=>s.email===u.email&&s.ano===ano));
+  const faltam=fjUtilizadores.filter(u=>u.email&&auGestaoAtiva(u.email)&&!AU_SALDOS.some(s=>s.email===u.email&&s.ano===ano));
   if(!faltam.length){showNotif(`Todos os colaboradores já têm saldo em ${ano}.`,'info');return;}
   if(!confirm(`Criar o saldo de ${ano} (22 dias de direito) para ${faltam.length} colaborador(es) que ainda não têm?`))return;
   try{
@@ -20427,7 +20435,7 @@ function auPodeVerTipo(p){
 }
 function auMapaPessoas(){
   const q=(_auMapa.q||'').toLowerCase();
-  let us=fjUtilizadores.filter(u=>u.email);
+  let us=fjUtilizadores.filter(u=>u.email&&auGestaoAtiva(u.email));
   if(_auMapa.area)us=us.filter(u=>auAreaDeEmail(u.email)===_auMapa.area);
   if(_auMapa.projeto){
     const pr=plProjetos.find(p=>String(p.id)===String(_auMapa.projeto));
@@ -20482,7 +20490,7 @@ async function auMapaPrepararProjetos(){
 function auRenderMapa(){
   const wrap=document.getElementById('au-mapa-wrap');if(!wrap)return;
   const pessoas=auMapaPessoas();
-  const areas=[...new Set(fjUtilizadores.filter(u=>u.email).map(u=>auAreaDeEmail(u.email)).filter(Boolean))].sort();
+  const areas=[...new Set(fjUtilizadores.filter(u=>u.email&&auGestaoAtiva(u.email)).map(u=>auAreaDeEmail(u.email)).filter(Boolean))].sort();
   const admin=auPodeAdministrar();
   const bar=`<div class="toolbar" style="flex-wrap:wrap;gap:8px">
     <button class="btn btn-sm" onclick="auMapaNav(-1)">‹</button>
@@ -20492,7 +20500,7 @@ function auRenderMapa(){
     <select class="flt" onchange="auMapaSet('area',this.value)"><option value="">Departamento: todos</option>${areas.map(a=>`<option ${a===_auMapa.area?'selected':''}>${a}</option>`).join('')}</select>
     ${plProjetos.length?`<select class="flt" onchange="auMapaSet('projeto',this.value)"><option value="">Projeto: todos</option>${plProjetos.map(p=>`<option value="${p.id}" ${String(p.id)===String(_auMapa.projeto)?'selected':''}>${p.nome}</option>`).join('')}</select>`:''}
     <div class="search-wrap"><span class="si">&#9906;</span><input type="text" placeholder="Pesquisar…" value="${(_auMapa.q||'').replace(/"/g,'&quot;')}" oninput="_auMapa.q=this.value;clearTimeout(window._auMapaT);window._auMapaT=setTimeout(auRenderMapa,250)"></div>
-    ${admin?`<span style="margin-left:auto;display:flex;gap:6px">${auSouPE()?'<button class="btn btn-sm" onclick="auDispAbrir()">Dar um dia a todos</button>':''}<button class="btn btn-sm" onclick="auMapaExportarExcel()">Exportar Excel</button><button class="btn btn-sm btn-primary" onclick="auMapaExportarPDF()">Exportar PDF</button></span>`:''}
+    ${admin?`<span style="margin-left:auto;display:flex;gap:6px">${auSouPE()?'<button class="btn btn-sm" onclick="auDispAbrir()">Dar um dia a todos</button>':''}<button class="btn btn-sm" onclick="auMapaExportarExcel()">Exportar Excel</button><button class="btn btn-sm" onclick="auMapaExportarPDF()">PDF do mês</button><button class="btn btn-sm btn-primary" onclick="auMapaOficialPDF(_auMapa.ano)">Mapa oficial (PDF)</button></span>`:''}
   </div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--text2);margin:6px 0 10px">
     <span><span class="au-mp-leg" style="background:${AU_COR['Férias']}"></span>Férias</span>
@@ -20614,6 +20622,191 @@ function auMapaCodigo(c,email){
   const pend=p.estado==='Pendente'?'?':'';
   const t=p.tipo==='Férias'?'F':p.tipo==='Compensação'?'C':'A';
   return t+pend;
+}
+// ── Fase 88: contas fora da gestão de RH + mapa de férias oficial ──
+function auGestaoAtiva(email){return auCfgGet('AU_Inativo_'+(email||'').toLowerCase(),'')!=='1';}
+function auPessoasGestao(){return fjUtilizadores.filter(u=>u.email&&auGestaoAtiva(u.email));}
+async function auSaveAtivo(email,ativo){
+  if(!auPodeAdministrar()){showNotif('Sem permissão.','error');auRenderCfg();return;}
+  email=(email||'').toLowerCase();
+  const chave='AU_Inativo_'+email;
+  try{
+    await auCfgSet(chave,ativo?'':'1');
+    AU_CFG.kv[chave]=ativo?'':'1';
+    showNotif(ativo?`${auNomeDeEmail(email)}: volta à gestão de RH.`:`${auNomeDeEmail(email)}: fora da gestão de RH (mapa de férias, resumo e saldos).`,'success');
+    auRenderCfg();
+    if(typeof auRenderMapa==='function'&&document.getElementById('au-mapa-wrap'))auRenderMapa();
+    if(typeof auRenderResumo==='function'&&document.getElementById('au-resumo-wrap'))auRenderResumo();
+    if(typeof auRenderAdmin==='function')auRenderAdmin();
+  }catch(e){showNotif('Erro ao guardar: '+e.message,'error');}
+}
+// períodos de férias aprovados (finais) de um colaborador num ano, juntando pedidos seguidos
+function auMapaPeriodosOficiais(email,ano){
+  const ini0=`${ano}-01-01`,fim0=`${ano}-12-31`;
+  const lst=AU_PEDIDOS.filter(p=>p.colEmail===email&&p.tipo==='Férias'&&p.estado==='Aprovado'&&p.inicio<=fim0&&p.fim>=ini0).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+  const per=[];
+  lst.forEach(p=>{
+    const meio=p.meioDia&&p.inicio===p.fim;
+    const ini=p.inicio<ini0?ini0:p.inicio,fim=p.fim>fim0?fim0:p.fim;
+    const cont=p.inicio<ini0||p.fim>fim0;
+    const ult=per[per.length-1];
+    if(ult&&!meio&&!ult.meio){
+      const gap=auDiasEntre(auAddDias(ult.fim,1),auAddDias(ini,-1));
+      if(ini>ult.fim&&gap.every(d=>auEhNaoUtil(d,email))){ult.fim=fim;ult.cont=ult.cont||cont;return;}
+    }
+    per.push({ini,fim,meio,cont});
+  });
+  per.forEach(x=>{
+    let n=0;for(const d of auDiasEntre(x.ini,x.fim)){if(!auEhNaoUtil(d,email))n+=x.meio?0.5:1;}
+    x.dias=n;
+  });
+  const pend=AU_PEDIDOS.filter(p=>p.colEmail===email&&p.tipo==='Férias'&&['Pendente','Aprovado N1'].includes(p.estado)&&p.inicio<=fim0&&p.fim>=ini0).length;
+  return {per,pend};
+}
+async function auMapaOficialPDF(ano){
+  if(!auPodeAdministrar()){showNotif('Sem permissão.','error');return;}
+  ano=ano||_auMapa.ano;
+  try{await gfCarregarScript(GF_CDN_JSPDF);}catch(e){showNotif('Não foi possível carregar o módulo de PDF.','error');return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+  const W=297,H=210,M=12;
+  const pessoas=auPessoasGestao().slice().sort((a,b)=>(a.titulo||'').localeCompare(b.titulo||'','pt'));
+  const prov=auCicloAberto(ano);
+  const nipc=(auCfgGet('AU_EmpNIPC','')||'').trim(),sede=(auCfgGet('AU_EmpSede','')||'').trim();
+  const pe=fjUtilizadores.find(u=>u.cargo==='Presidente Executivo');
+  const dados=pessoas.map(u=>({u,...auMapaPeriodosOficiais(u.email,ano)}));
+  const logo=auLogoDataUrl();
+  const AZ=[0,48,135],FER=[37,99,235];
+  const cols=[{t:'N.º',w:9,a:'c'},{t:'Trabalhador',w:60,a:'l'},{t:'Função',w:46,a:'l'},{t:'Departamento',w:26,a:'l'},{t:'Dias de direito',w:18,a:'c'},{t:'Início',w:23,a:'c'},{t:'Termo',w:23,a:'c'},{t:'Dias úteis',w:15,a:'c'},{t:'Total',w:18,a:'c'},{t:'Observações',w:W-2*M-9-60-46-26-18-23-23-15-18,a:'l'}];
+  const tw=cols.reduce((s,c)=>s+c.w,0);
+  const hL=6.2;
+  let nCont=0,nPend=0;
+  const topo=()=>{
+    let y=M;
+    if(logo){try{doc.addImage(logo,'PNG',M,y,42,16);}catch(e){}}
+    doc.setTextColor(...AZ);doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(`MAPA DE FÉRIAS ${ano}`,M+50,y+8);
+    doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(90,98,120);
+    doc.text('Elaborado nos termos do artigo 241.º do Código do Trabalho',M+50,y+13.5);
+    if(prov){doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(200,60,30);doc.text('VERSÃO PROVISÓRIA (marcação ainda em curso)',W-M,y+8,{align:'right'});}
+    y+=21;
+    doc.setDrawColor(...AZ);doc.setLineWidth(.4);doc.line(M,y,W-M,y);y+=5;
+    doc.setTextColor(30);doc.setFontSize(9);
+    const campo=(rot,val,x,w)=>{doc.setFont('helvetica','bold');doc.text(rot,x,y);const lw=doc.getTextWidth(rot)+1.5;doc.setFont('helvetica','normal');
+      if(val)doc.text(val,x+lw,y);else{doc.setDrawColor(120);doc.setLineWidth(.2);doc.line(x+lw,y+.5,x+w-4,y+.5);}};
+    campo('Entidade empregadora:','Fundação da Juventude',M,92);
+    campo('NIPC:',nipc,M+95,52);
+    campo('Sede:',sede,M+150,W-2*M-150);
+    y+=5.5;
+    campo('Ano a que respeita:',String(ano),M,92);
+    campo('Data de elaboração:',auDMY(auHoje()),M+95,52);
+    campo('Trabalhadores abrangidos:',String(pessoas.length),M+150,W-2*M-150);
+    return y+6;
+  };
+  const topoCont=(tit)=>{doc.setTextColor(...AZ);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(`Mapa de férias ${ano} · Fundação da Juventude${prov?' · versão provisória':''} · ${tit}`,M,M+3);return M+7;};
+  // ── Parte 1: grelha anual ──
+  const wN=9,wNome=52,wDir=12,wTot=12;
+  const wM=(W-2*M-wN-wNome-wDir-wTot)/12;
+  const gCab=(y)=>{
+    doc.setFillColor(...AZ);doc.rect(M,y,W-2*M,8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(7.5);
+    doc.text('N.º',M+wN/2,y+5.2,{align:'center'});doc.text('Trabalhador',M+wN+1.8,y+5.2);
+    AU_MESES.forEach((n,i)=>doc.text(n.slice(0,3).toUpperCase(),M+wN+wNome+i*wM+wM/2,y+5.2,{align:'center'}));
+    doc.text('Direito',M+wN+wNome+12*wM+wDir/2,y+5.2,{align:'center'});doc.text('Dias',M+wN+wNome+12*wM+wDir+wTot/2,y+5.2,{align:'center'});
+    return y+8;
+  };
+  const hG=6.6;
+  let y=topo();
+  y=gCab(y);
+  const quebraG=(h)=>{if(y+h>H-M-14){doc.addPage();y=topoCont('grelha anual');y=gCab(y);}};
+  dados.forEach(({u,per},idx)=>{
+    quebraG(hG);
+    const emails=u.email;
+    const marc=new Set();
+    per.forEach(x=>{for(const d of auDiasEntre(x.ini,x.fim)){if(!auEhNaoUtil(d,emails))marc.add(d);}});
+    if(idx%2===1){doc.setFillColor(244,246,250);doc.rect(M,y,W-2*M,hG,'F');}
+    doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(30);
+    doc.text(String(idx+1),M+wN/2,y+hG-2,{align:'center'});
+    doc.setFont('helvetica','bold');doc.text((u.titulo||u.email).slice(0,30),M+wN+1.8,y+hG-2);
+    for(let m=0;m<12;m++){
+      const x0=M+wN+wNome+m*wM;const nd=new Date(Date.UTC(ano,m+1,0)).getUTCDate();const sw=wM/31;
+      for(let d=1;d<=nd;d++){
+        const ds=`${ano}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const xx=x0+(d-1)*sw;
+        if(marc.has(ds)){doc.setFillColor(...FER);doc.rect(xx,y+1.2,sw+.02,hG-2.4,'F');}
+        else if(auEhNaoUtil(ds,emails)){doc.setFillColor(226,229,236);doc.rect(xx,y+1.2,sw+.02,hG-2.4,'F');}
+      }
+      doc.setDrawColor(190);doc.setLineWidth(.12);doc.rect(x0,y,wM,hG);
+    }
+    const sd=auGetSaldo(emails,ano);const tot=per.reduce((s,x)=>s+x.dias,0);
+    doc.setFont('helvetica','normal');doc.setTextColor(30);
+    doc.text(String(sd.direito),M+wN+wNome+12*wM+wDir/2,y+hG-2,{align:'center'});
+    doc.setFont('helvetica','bold');doc.text(String(tot).replace('.',','),M+wN+wNome+12*wM+wDir+wTot/2,y+hG-2,{align:'center'});
+    doc.setDrawColor(190);doc.rect(M,y,wN,hG);doc.rect(M+wN,y,wNome,hG);doc.rect(M+wN+wNome+12*wM,y,wDir,hG);doc.rect(M+wN+wNome+12*wM+wDir,y,wTot,hG);
+    y+=hG;
+  });
+  // legenda
+  quebraG(10);
+  y+=3;
+  doc.setFontSize(7.5);doc.setFont('helvetica','normal');doc.setTextColor(60);
+  doc.setFillColor(...FER);doc.rect(M,y-2.6,5,3.2,'F');doc.text('Dia de férias',M+6.5,y);
+  doc.setFillColor(226,229,236);doc.rect(M+36,y-2.6,5,3.2,'F');doc.text('Fim de semana ou feriado',M+42.5,y);
+  doc.text('Cada mês mostra os seus dias, do 1 ao último, da esquerda para a direita. Datas exatas no quadro de períodos que se segue.',M+90,y);
+  // ── Parte 2: quadro de períodos ──
+  doc.addPage();
+  y=topoCont('quadro de períodos de férias');
+  const cab2=()=>{
+    doc.setFillColor(...AZ);doc.rect(M,y,tw,8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(7.5);
+    let x=M;cols.forEach(c=>{doc.text(c.t,c.a==='c'?x+c.w/2:x+1.8,y+5.2,{align:c.a==='c'?'center':'left'});x+=c.w;});
+    y+=8;
+  };
+  cab2();
+  const quebra=(h)=>{if(y+h>H-M-10){doc.addPage();y=topoCont('quadro de períodos de férias');cab2();}};
+  dados.forEach(({u,per,pend},idx)=>{
+    nPend+=pend;
+    const linhas=per.length?per:[null];
+    const total=per.reduce((s,x)=>s+x.dias,0);
+    const sd=auGetSaldo(u.email,ano);
+    const nome=(u.titulo||u.email),fun=auFuncaoDe(u.email)||'',dep=auAreaDeEmail(u.email)||'';
+    quebra(hL*Math.min(linhas.length,2));
+    linhas.forEach((x,k)=>{
+      quebra(hL);
+      if(idx%2===1){doc.setFillColor(244,246,250);doc.rect(M,y,tw,hL,'F');}
+      doc.setDrawColor(200);doc.setLineWidth(.15);doc.line(M,y+hL,M+tw,y+hL);
+      doc.setFontSize(7.8);doc.setTextColor(30);
+      let cx=M;
+      const put=(i,t,bold)=>{const c=cols[i];doc.setFont('helvetica',bold?'bold':'normal');const s2=doc.splitTextToSize(String(t),c.w-3)[0]||'';doc.text(s2,c.a==='c'?cx+c.w/2:cx+1.8,y+hL-1.9,{align:c.a==='c'?'center':'left'});cx+=c.w;};
+      if(k===0){put(0,String(idx+1));put(1,nome,true);put(2,fun);put(3,dep);put(4,String(sd.direito));}else{cx+=9+60+46+26+18;}
+      if(x){put(5,auDMY(x.ini)+(x.cont&&x.ini===`${ano}-01-01`?' *':''));put(6,auDMY(x.fim)+(x.cont&&x.fim===`${ano}-12-31`?' *':''));put(7,String(x.dias).replace('.',','));}
+      else{cx+=23+23+15;}
+      if(k===linhas.length-1&&x){put(8,String(total).replace('.',','),true);}else if(!x){put(8,'');}else cx+=18;
+      if(!x){put(9,'Sem férias marcadas');}
+      else if(k===linhas.length-1&&pend){put(9,`${pend} por aprovar`);}
+      if(x&&x.cont)nCont++;
+      y+=hL;
+    });
+  });
+  quebra(40);
+  y+=4;
+  doc.setFont('helvetica','italic');doc.setFontSize(7.5);doc.setTextColor(90);
+  const notas=[`Dias úteis, excluindo fins de semana e feriados. Dias de direito: ${ano}, incluindo dias transitados.`,
+    'Só constam períodos de férias aprovados em definitivo. Compensações e outras ausências não fazem parte deste mapa.'];
+  if(nCont)notas.push('* Período de férias que continua para lá dos limites do ano; só se indicam as datas dentro do ano.');
+  if(nPend)notas.push(`Existem ${nPend} pedido(s) de férias ainda por aprovar, que não constam deste mapa.`);
+  notas.forEach(t=>{doc.text(t,M,y);y+=3.6;});
+  y+=6;
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(30);
+  doc.text('A entidade empregadora,',M,y);
+  y+=14;doc.setDrawColor(40);doc.setLineWidth(.3);doc.line(M,y,M+80,y);
+  doc.setFontSize(8.5);doc.text(`${pe?.titulo||''}${pe?' · Presidente Executivo':''}`,M,y+4.5);
+  doc.line(M+110,y,M+160,y);doc.text('Data',M+110,y+4.5);
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){
+    doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(110);
+    doc.text(`A afixar nos locais de trabalho entre 15 de abril e 31 de outubro de ${ano} (artigo 241.º do Código do Trabalho).`,M,H-M+3);
+    doc.text(`Página ${i} de ${n}`,W-M,H-M+3,{align:'right'});
+  }
+  doc.save(`Mapa_de_Ferias_${ano}_FJ.pdf`);
+  const falta=[!nipc?'NIPC':'',!sede?'sede':''].filter(Boolean).join(' e ');
+  showNotif(falta?`Mapa oficial exportado. Falta preencher ${falta} nos Parâmetros (Gestão / RH).`:'Mapa de férias oficial exportado.','success');
 }
 async function auMapaExportarExcel(){
   if(!auPodeAdministrar()){showNotif('Sem permissão.','error');return;}
@@ -21761,7 +21954,7 @@ function auRenderCiclo(){
     <div style="font-size:12px;color:var(--text2);margin-bottom:8px">Estado da marcação de <b>${ano}</b>: <b style="color:${ab?'var(--fj-orange)':'var(--green-mid)'}">${ab?'aberta (propostas)':'fechada'}</b> · ${props} proposta(s) por consolidar.</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       ${ab?`<button class="btn btn-sm btn-primary" onclick="auCicloSet(${ano},false)">Fechar marcação e passar a finais</button>`:`<button class="btn btn-sm" onclick="auCicloSet(${ano},true)">Abrir marcação do ano</button>`}
-      <button class="btn btn-sm" onclick="auMapaExportarPDFAnual(${ano})">Exportar mapa anual (PDF)</button>
+      <button class="btn btn-sm" onclick="auMapaOficialPDF(${ano})">Mapa de férias oficial (PDF)</button>
     </div>`;
 }
 async function auMapaExportarPDFAnual(ano){
