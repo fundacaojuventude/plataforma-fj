@@ -19496,8 +19496,8 @@ function auRenderCfg(){
     const sd=auGetSaldo(u.email,ano);
     return `<tr data-email="${u.email}">
       <td style="padding:6px 8px;font-weight:500">${u.titulo||u.email}</td>
-      <td style="padding:6px 8px"><input type="number" class="au-sd-dir" min="0" max="60" value="${s?s.direito:''}" placeholder="22" style="width:70px" onchange="auSaveSaldoLinha(this)"></td>
-      <td style="padding:6px 8px"><input type="number" class="au-sd-tr" min="-30" max="30" value="${s?s.transitados:0}" style="width:70px" onchange="auSaveSaldoLinha(this)"></td>
+      <td style="padding:6px 8px"><input type="number" class="au-sd-dir" min="0" max="60" step="0.5" ${auSouPE()?'':'disabled'} value="${s?s.direito:''}" placeholder="22" style="width:70px" onchange="auSaveSaldoLinha(this)"></td>
+      <td style="padding:6px 8px"><input type="number" class="au-sd-tr" min="-30" max="30" step="0.5" ${auSouPE()?'':'disabled'} value="${s?s.transitados:0}" style="width:70px" onchange="auSaveSaldoLinha(this)"></td>
       <td style="padding:6px 8px;text-align:right">${sd.used}</td>
       <td style="padding:6px 8px;text-align:right">${sd.pending}</td>
       <td style="padding:6px 8px;text-align:right;font-weight:600;color:var(--green-mid)">${sd.disponivel}</td>
@@ -19525,16 +19525,16 @@ function auRenderCfg(){
     <div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:12px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">
         <div style="font-size:13px;font-weight:600">Dias de férias de ${ano}</div>
-        <button class="btn btn-sm" onclick="auCarregarAno()">Carregar o ano (22 dias a quem não tem)</button>
+        <button class="btn btn-sm" style="${auSouPE()?'':'display:none'}" onclick="auCarregarAno()">Carregar o ano (22 dias a quem não tem)</button>
       </div>
-      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Só o Presidente Executivo e o responsável de RH alteram estes dias. Os colaboradores só podem marcar férias dentro do saldo disponível.</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Só o Presidente Executivo altera estes dias. Os colaboradores só podem marcar férias dentro do saldo disponível.</div>
       <div class="table-wrap"><table style="width:100%;font-size:12px"><thead><tr><th style="text-align:left;padding:6px 8px">Colaborador</th><th style="text-align:left;padding:6px 8px">Dias de direito</th><th style="text-align:left;padding:6px 8px">Transitados</th><th style="text-align:right;padding:6px 8px">Gozados/marcados</th><th style="text-align:right;padding:6px 8px">Em aprovação</th><th style="text-align:right;padding:6px 8px">Disponíveis</th><th></th></tr></thead><tbody>${linhasSaldo||'<tr><td colspan="7" class="empty">Sem colaboradores.</td></tr>'}</tbody></table></div>
     </div>`;
 }
 async function auGravarSaldo(email,ano,direito,trans){
   const listType=await auGetListType(AU_SALDO_LIST);
   const existe=AU_SALDOS.find(s=>s.email===email&&s.ano===ano);
-  const body={__metadata:{type:listType},Title:`${email} - ${ano}`,ColaboradorEmail:email,Ano:ano,DiasDireito:direito,DiasTransitados:trans};
+  const body={__metadata:{type:listType},Title:`${email} - ${ano}`,ColaboradorEmail:email,Ano:ano,DiasDireito:direito,DiasTransitados:String(trans)};
   if(existe){await spWrite(`${SP}/_api/web/lists/getbytitle('${AU_SALDO_LIST}')/items(${existe.id})`,body,'MERGE');existe.direito=direito;existe.transitados=trans;}
   else{
     const r=await spWrite(`${SP}/_api/web/lists/getbytitle('${AU_SALDO_LIST}')/items`,body,'POST');
@@ -19543,13 +19543,13 @@ async function auGravarSaldo(email,ano,direito,trans){
   }
 }
 async function auSaveSaldoLinha(inputEl){
-  if(!auPodeAdministrar()){showNotif('Sem permissão.','error');return;}
+  if(!auSouPE()){showNotif('Só o Presidente Executivo pode alterar os dias de férias.','error');auRenderCfg();return;}
   const tr=inputEl.closest('tr');
   const email=tr.dataset.email;
   const ano=parseInt(document.getElementById('au-ff-adm-ano')?.value)||new Date().getFullYear();
   const dirTxt=tr.querySelector('.au-sd-dir').value;
-  const direito=dirTxt===''?22:parseInt(dirTxt);
-  const trans=parseInt(tr.querySelector('.au-sd-tr').value)||0;
+  const direito=dirTxt===''?22:parseFloat(String(dirTxt).replace(',','.'));
+  const trans=parseFloat(String(tr.querySelector('.au-sd-tr').value).replace(',','.'))||0;
   if(isNaN(direito)||direito<0){showNotif('Dias de direito inválidos.','error');return;}
   try{
     await auGravarSaldo(email,ano,direito,trans);
@@ -19558,7 +19558,7 @@ async function auSaveSaldoLinha(inputEl){
   }catch(e){showNotif('Erro ao guardar: '+e.message,'error');}
 }
 async function auCarregarAno(){
-  if(!auPodeAdministrar()){showNotif('Sem permissão.','error');return;}
+  if(!auSouPE()){showNotif('Só o Presidente Executivo pode carregar os dias de férias.','error');return;}
   const ano=parseInt(document.getElementById('au-ff-adm-ano')?.value)||new Date().getFullYear();
   const faltam=fjUtilizadores.filter(u=>u.email&&!AU_SALDOS.some(s=>s.email===u.email&&s.ano===ano));
   if(!faltam.length){showNotif(`Todos os colaboradores já têm saldo em ${ano}.`,'info');return;}
@@ -19685,7 +19685,7 @@ async function auLoadAll(){
       email:(r.ColaboradorEmail||'').toLowerCase(),
       ano:r.Ano||new Date().getFullYear(),
       direito:r.DiasDireito||22,
-      transitados:r.DiasTransitados||0
+      transitados:parseFloat(String(r.DiasTransitados||'0').replace(',','.'))||0
     }));
   }catch(e){ AU_SALDOS=[]; }
   try{
@@ -22047,13 +22047,14 @@ function auCloseSaldoForm(){document.getElementById('au-saldo-form-wrap').classL
 
 
 async function auSaveSaldo(){
+  if(!auSouPE()){showNotif('Só o Presidente Executivo pode alterar os dias de férias.','error');return;}
   const selEl=document.getElementById('au-sal-col');
   const emailFromOpt=(selEl?.selectedOptions?.[0]?.dataset?.email||'').toLowerCase();
   const emailFromHidden=(document.getElementById('au-sal-email')?.value||'').toLowerCase();
   const email=emailFromOpt||emailFromHidden;
   const ano=parseInt(document.getElementById('au-sal-ano').value);
-  const direito=parseInt(document.getElementById('au-sal-direito').value);
-  const trans=parseInt(document.getElementById('au-sal-trans').value)||0;
+  const direito=parseFloat(String(document.getElementById('au-sal-direito').value).replace(',','.'));
+  const trans=parseFloat(String(document.getElementById('au-sal-trans').value).replace(',','.'))||0;
   if(!email){showNotif('Seleciona um colaborador.','error');return;}
   if(!ano||isNaN(direito)){showNotif('Preenche o ano e os dias com direito.','error');return;}
   try{
@@ -22067,7 +22068,7 @@ async function auSaveSaldo(){
       ColaboradorEmail:email,
       Ano:ano,
       DiasDireito:direito,
-      DiasTransitados:trans
+      DiasTransitados:String(trans)
     };
     if(existe){
       await spWrite(`${SP}/_api/web/lists/getbytitle('${AU_SALDO_LIST}')/items(${existe.id})`,body,'MERGE');
