@@ -417,6 +417,20 @@ tr:hover td{background:var(--bg3)}
 .kb-rev-t th,.kb-rev-t td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:left;vertical-align:top}
 .kb-rev-t th{color:var(--text2);font-size:11px;text-transform:uppercase}
 .kb-rev-v{font-size:12px;color:var(--text3);margin:0 0 10px}
+/* Fase 84 — IN:FORMAT (quadro de escolas, mesmo aspeto do Kanban do Plano Semanal) */
+.ifm-board{display:grid;grid-template-columns:repeat(8,minmax(196px,1fr));gap:10px;align-items:start;min-width:1640px}
+.ifm-col-sub{font-size:10px;color:var(--text3);padding:3px 10px 0}
+.ifm-card.ifm-pausa{border-left-color:#D97706;background:#FFFBEB}
+.ifm-btn-p{border:1px solid var(--border2);background:var(--bg2);border-radius:6px;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--text2);font-family:inherit}
+.ifm-btn-p.on{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
+.ifm-ct-row{display:grid;grid-template-columns:1.2fr 1fr 1.3fr 1fr 28px;gap:6px;margin-bottom:6px}
+.ifm-ct-row input{padding:7px 8px;border:1px solid var(--border2);border-radius:6px;font-size:12px;background:var(--bg2);color:var(--text);font-family:inherit;min-width:0}
+.ifm-lbl{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.ifm-in{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text);background:var(--bg2);box-sizing:border-box}
+.ifm-h-t{width:100%;border-collapse:collapse;font-size:12px}
+.ifm-h-t th,.ifm-h-t td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:left;vertical-align:middle}
+.ifm-h-t th{color:var(--text2);font-size:11px;text-transform:uppercase}
+@media(max-width:767px){.ifm-ct-row{grid-template-columns:1fr 1fr}}
 #kb-rev-body h4{margin:14px 0 6px;color:var(--mod-planeamento);font-size:13px}
 #kb-rev-body h4 span{font-weight:400;color:var(--text3)}
 @media(max-width:767px){
@@ -606,6 +620,8 @@ tr:hover td{background:var(--bg3)}
 .au-cal-day.weekend{color:var(--text3)}
 .au-cal-dot{width:6px;height:6px;border-radius:50%;margin-top:2px}
 .au-pt-tab{table-layout:auto!important}
+.au-res-t{table-layout:auto!important;min-width:1020px}.au-res-t td,.au-res-t th{overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+.au-res-d{table-layout:auto!important}.au-res-d td,.au-res-d th{overflow:visible!important;text-overflow:clip!important;white-space:normal}
 .au-pt-tab td,.au-pt-tab th{overflow:visible!important;text-overflow:clip!important;max-width:none!important;text-transform:none;letter-spacing:0}
 .au-pt-tab td{white-space:nowrap;padding:5px 8px;font-size:12px}
 .au-pt-tab tr.nu td{background:#eef0f4}
@@ -823,6 +839,11 @@ th.au-mp-n{background:var(--bg3)}
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
         Dashboard
       </div>
+      <div class="sidebar-lbl">Programas</div>
+      <div class="nav-item" id="pl-nav-informat" onclick="plShowPage('informat')">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 6.5L8 3l6.5 3.5L8 10z"/><path d="M4 8v3c0 1 1.8 2 4 2s4-1 4-2V8"/></svg>
+        IN:FORMAT
+      </div>
       <div class="sidebar-lbl">Métricas</div>
       <div class="nav-item" id="pl-nav-kpis" onclick="plShowPage('kpis')">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1,12 5,7 9,9 15,3"/></svg>
@@ -998,6 +1019,10 @@ th.au-mp-n{background:var(--bg3)}
   <div class="nav-item" id="au-nav-admin" onclick="auNav('admin')" style="color:rgba(255,255,255,.75);display:none">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3 3-5 6-5s6 2 6 5"/></svg>
     Gestão / RH
+  </div>
+  <div class="nav-item" id="au-nav-resumo" onclick="auNav('resumo')" style="color:rgba(255,255,255,.75);display:none">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="1.5"/><line x1="2" y1="6" x2="14" y2="6"/><line x1="6" y1="6" x2="6" y2="14"/></svg>
+    Resumo dos trabalhadores
   </div>
 </div>
 <div class="sidebar" id="sidebar-co" style="display:none">
@@ -1964,6 +1989,82 @@ th.au-mp-n{background:var(--bg3)}
         <div id="tcount-sem" style="margin-top:8px;font-size:12px;color:var(--tx3)"></div>
       </div>
 
+      <!-- Fase 84: IN:FORMAT -->
+      <div id="pl-page-informat" class="page">
+        <div class="page-title">IN:FORMAT</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+          <div class="view-toggle">
+            <button class="vt-btn active" id="ifm-btn-quadro" onclick="ifmSetVista('quadro')">Quadro</button>
+            <button class="vt-btn" id="ifm-btn-lista" onclick="ifmSetVista('lista')">Lista</button>
+          </div>
+          <div class="search-wrap" style="max-width:220px">
+            <svg class="si" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="5"/><line x1="11" y1="11" x2="15" y2="15"/></svg>
+            <input placeholder="Pesquisar escola..." oninput="ifmRender()" id="ifm-q">
+          </div>
+          <select class="flt" id="ifm-f-regiao" onchange="ifmRender()"></select>
+          <select class="flt" id="ifm-f-resp" onchange="ifmRender()"></select>
+          <select class="flt" id="ifm-f-estado" onchange="ifmRender()">
+            <option value="">Todas as escolas</option>
+            <option value="espera">Marcadas "Em espera"</option>
+            <option value="semformador">Sem formador</option>
+          </select>
+          <span style="flex:1"></span>
+          <button class="btn btn-primary" onclick="ifmAbrirForm()">+ Nova escola</button>
+        </div>
+        <div class="kb-resumo" id="ifm-resumo"></div>
+        <div id="ifm-wrap"></div>
+      </div>
+      <!-- Fase 84: formulário de escola -->
+      <div id="ifm-ov" class="overlay" style="z-index:950">
+        <div class="panel panel-float" style="max-width:820px;width:100%;border-radius:14px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <div id="ifm-form-t" style="font-size:16px;font-weight:700;color:var(--mod-planeamento);flex:1">Nova escola</div>
+            <button class="btn btn-sm" onclick="ifmFecharForm()">Fechar</button>
+          </div>
+          <div class="fgrid" style="margin-bottom:12px">
+            <div style="grid-column:1/-1"><label class="ifm-lbl">Escola (obrigatório)</label><input id="ifm-nome" class="ifm-in" placeholder="Nome da escola ou agrupamento"></div>
+            <div><label class="ifm-lbl">Região</label><select id="ifm-regiao" class="ifm-in"></select></div>
+            <div><label class="ifm-lbl">Concelho</label><input id="ifm-concelho" class="ifm-in" placeholder="Ex.: Maia"></div>
+            <div><label class="ifm-lbl">Nº de alunos</label><input id="ifm-alunos" type="number" min="0" class="ifm-in"></div>
+            <div><label class="ifm-lbl">Nº de turmas</label><input id="ifm-turmas" type="number" min="0" class="ifm-in"></div>
+            <div><label class="ifm-lbl">Ano(s) de escolaridade</label><input id="ifm-anos" class="ifm-in" placeholder="Ex.: 5.º e 6.º"></div>
+            <div><label class="ifm-lbl">Fase</label><select id="ifm-fase" class="ifm-in"></select></div>
+            <div><label class="ifm-lbl">Formador atribuído</label><input id="ifm-formador" class="ifm-in"></div>
+            <div><label class="ifm-lbl">Responsável FJ pela escola</label><select id="ifm-resp" class="ifm-in"></select></div>
+            <div style="grid-column:1/-1;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 10px">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#92400E;cursor:pointer"><input type="checkbox" id="ifm-espera" onchange="ifmEsperaForm()"> ⏸ Em espera (a escola fica na fase atual, marcada como parada)</label>
+              <input id="ifm-motivo" class="ifm-in" style="margin-top:6px;display:none" placeholder="Motivo da espera (obrigatório)">
+            </div>
+          </div>
+          <label class="ifm-lbl">Contactos da escola</label>
+          <div id="ifm-contactos"></div>
+          <button class="btn btn-sm" type="button" onclick="ifmAddContacto()" style="margin-bottom:12px">+ Contacto</button>
+          <label class="ifm-lbl">Notas</label>
+          <div data-rt-bar="ifm-notas"></div><textarea id="ifm-notas" class="ifm-in" style="min-height:100px;resize:vertical" oninput="rtPrevUpd('ifm-notas')" onkeydown="rtKey(event,this)" placeholder="Notas sobre a escola..."></textarea><div data-rt-prev="ifm-notas"></div>
+          <div id="ifm-hist" style="margin-top:14px"></div>
+          <div id="ifm-err" style="display:none;color:#B91C1C;font-size:12px;margin-top:8px"></div>
+          <div class="panel-footer">
+            <button class="btn btn-danger" id="ifm-btn-del" onclick="ifmEliminar()" style="margin-right:auto;display:none">Eliminar escola</button>
+            <button class="btn" onclick="ifmFecharForm()">Cancelar</button>
+            <button class="btn btn-primary" id="ifm-btn-save" style="background:var(--mod-planeamento);border-color:var(--mod-planeamento)" onclick="ifmGuardar()">Guardar</button>
+          </div>
+        </div>
+      </div>
+      <!-- Fase 84: motivo de espera (marcar a partir do cartão) -->
+      <div id="ifm-esp-ov" class="overlay" style="z-index:960">
+        <div class="panel" style="max-width:440px;width:100%;border-radius:14px">
+          <div style="font-size:15px;font-weight:700;color:var(--mod-planeamento);margin-bottom:4px">Marcar "Em espera"</div>
+          <div id="ifm-esp-escola" style="font-size:12px;color:var(--text2);margin-bottom:10px"></div>
+          <label class="ifm-lbl">Motivo da espera (obrigatório)</label>
+          <textarea id="ifm-esp-txt" class="ifm-in" style="min-height:80px;resize:vertical" placeholder="Ex.: à espera de resposta do agrupamento"></textarea>
+          <div id="ifm-esp-err" style="display:none;color:#B91C1C;font-size:12px;margin-top:4px">Indica o motivo da espera.</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+            <button class="btn" onclick="ifmEspFechar()">Cancelar</button>
+            <button class="btn btn-primary" style="background:var(--mod-planeamento);border-color:var(--mod-planeamento)" onclick="ifmEspConfirmar()">Confirmar</button>
+          </div>
+        </div>
+      </div>
+
       <!-- KPIs -->
       <div id="pl-page-kpis" class="page">
         <div class="page-title">KPIs</div>
@@ -2345,6 +2446,36 @@ th.au-mp-n{background:var(--bg3)}
   <div class="au-page" id="au-page-mapa">
     <div class="page-title">Mapa de férias</div>
     <div id="au-mapa-wrap"></div>
+  </div>
+
+  <!-- Fase 87: dar um dia a todos (só PE) -->
+  <div id="au-disp-ov" class="overlay" style="z-index:950">
+    <div class="panel panel-float" style="max-width:640px;width:100%;border-radius:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="font-size:16px;font-weight:700;flex:1">Dar um dia a todos</div><button class="btn btn-sm" onclick="auDispFechar()">Fechar</button></div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Um dia dado pela FJ (ex.: véspera de Natal). Deixa de ser dia de trabalho para todos: não gasta férias, não pede registo de ponto e aparece a roxo no mapa de férias.</div>
+      <div class="fgrid" style="margin-bottom:10px">
+        <div class="fg"><label>Data</label><input type="date" id="au-disp-data" onchange="auDispPrever()"></div>
+        <div class="fg"><label>Para quem</label><select id="au-disp-ambito" onchange="auDispPrever()"><option value="Nacional">Toda a FJ</option><option value="Porto">Só delegação do Porto</option><option value="Lisboa">Só delegação de Lisboa</option></select></div>
+        <div class="fg" style="grid-column:1/-1"><label>Motivo</label><input type="text" id="au-disp-nome" placeholder="Ex.: Véspera de Natal"></div>
+      </div>
+      <div id="au-disp-prev" style="font-size:12px;margin-bottom:10px"></div>
+      <div id="au-disp-err" style="display:none;color:#B91C1C;font-size:12px;margin-bottom:8px"></div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="btn btn-primary" id="au-disp-btn" onclick="auDispDar()">Dar o dia</button></div>
+      <div style="font-size:12px;font-weight:600;margin-bottom:4px">Dias já dados</div>
+      <div id="au-disp-lista"></div>
+    </div>
+  </div>
+
+  <!-- RESUMO DOS TRABALHADORES (Fase 86) -->
+  <div class="au-page" id="au-page-resumo">
+    <div class="page-title">Resumo dos trabalhadores</div>
+    <div id="au-resumo-wrap"></div>
+  </div>
+  <div id="au-res-ov" class="overlay" style="z-index:950">
+    <div class="panel panel-float" style="max-width:760px;width:100%;border-radius:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div id="au-res-t" style="font-size:16px;font-weight:700;flex:1"></div><button class="btn btn-sm" onclick="auResumoFechar()">Fechar</button></div>
+      <div id="au-res-b"></div>
+    </div>
   </div>
 
   <!-- ADMIN PAGE -->
@@ -4475,11 +4606,18 @@ async function getSpUID(email){
   }catch(e){console.warn('getSpUID failed:',email,e.message);}
   return null;
 }
-async function uploadAttachment(list,itemId,file){
+async function uploadAttachment(list,itemId,file,substituir){
   await getSPToken();const digest=await getDigest();
-  const url=`${SP}/_api/web/lists/getbytitle('${list}')/items(${itemId})/AttachmentFiles/add(FileName='${encodeURIComponent(file.name)}')`;
+  const base=`${SP}/_api/web/lists/getbytitle('${list}')/items(${itemId})/AttachmentFiles`;
+  const url=`${base}/add(FileName='${encodeURIComponent(file.name)}')`;
   const buf=await file.arrayBuffer();
-  const r=await fetch(url,{method:'POST',headers:{Authorization:`Bearer ${spToken}`,'X-RequestDigest':digest,'content-length':buf.byteLength},body:buf});
+  const envia=()=>fetch(url,{method:'POST',headers:{Authorization:`Bearer ${spToken}`,'X-RequestDigest':digest,'content-length':buf.byteLength},body:buf});
+  let r=await envia();
+  // Fase 85: o mesmo nome de ficheiro já anexado (ex.: devolver outra vez a folha) — apaga o anterior e envia de novo
+  if(!r.ok&&substituir){
+    const d=await fetch(`${base}/getByFileName('${encodeURIComponent(file.name)}')`,{method:'POST',headers:{Authorization:`Bearer ${spToken}`,'X-RequestDigest':digest,'X-HTTP-Method':'DELETE','IF-MATCH':'*'}});
+    if(d.ok)r=await envia();
+  }
   if(!r.ok)throw new Error('Upload falhou');
 }
 
@@ -6722,10 +6860,338 @@ function plShowPage(p){
   document.getElementById('pl-page-'+p)?.classList.add('active');
   document.getElementById('pl-nav-'+p)?.classList.add('active');
   if(p==='gantt') renderGantt();
+  if(p==='informat') ifmInit();
   if(p==='relatorios'){populateRelFiltros();renderRelatorio();}
   if(p==='reg-horas'){rhInit().then(()=>rhInitForm());}
   if(p==='ver-reg-horas'){rhInit().then(()=>{rhPopulateVerFiltros();rhRenderVerRegistos();});}
   if(p==='analise-horas'){rhInit().then(()=>{rhPopulateAnaliseFilters();rhRenderAnalise();});}
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ═══ Fase 84 — IN:FORMAT (Planeamento): quadro Kanban de Escolas ═══
+// ═══════════════════════════════════════════════════════════════════
+const IFM_ESC='FJ_InformatEscolas', IFM_HIS='FJ_InformatHistorico';
+const IFM_COLS=[
+  {k:'espera',nome:'Em espera'},
+  {k:'articulacao',nome:'Em articulação com a Escola'},
+  {k:'formador',nome:'Só falta Formador'},
+  {k:'iniciar',nome:'A iniciar'},
+  {k:'digital',nome:'A decorrer L. Digital'},
+  {k:'mediatica',nome:'A decorrer L. Mediática'},
+  {k:'cerimonia',nome:'Cerimónia'},
+  {k:'conc',nome:'Concluído'}
+];
+const IFM_REGIOES=['Centro','Alentejo','Algarve'];
+let IFM={escolas:[],hist:[],carregado:false,vista:'quadro',editId:null,espId:null,dragId:null,erro:''};
+
+function ifmNomeCol(k){return IFM_COLS.find(c=>c.k===k)?.nome||k;}
+function ifmYmd(iso){return iso?kbYmd(new Date(iso)):'';}
+function ifmDias(deIso,ateIso){
+  if(!deIso)return 0;
+  const a=kbDeYmd(ifmYmd(deIso)),b=kbDeYmd(ifmYmd(ateIso||new Date().toISOString()));
+  return Math.max(0,Math.round((b-a)/86400000));
+}
+function ifmQuem(){return (typeof user!=='undefined'&&(user?.name||user?.username))||'';}
+function ifmIsoDoDia(ymd){const [y,m,d]=ymd.split('-').map(Number);return new Date(y,m-1,d,12).toISOString();}
+
+async function ifmCarregar(){
+  try{
+    const [a,b]=await Promise.all([
+      spReadAll(`${SP}/_api/web/lists/getbytitle('${IFM_ESC}')/items?$select=*&$orderby=Title&$top=2000`),
+      spReadAll(`${SP}/_api/web/lists/getbytitle('${IFM_HIS}')/items?$select=*&$top=5000`)
+    ]);
+    IFM.escolas=(a.d?.results||[]).map(r=>{
+      let ct=[];try{ct=JSON.parse(r.Contactos||'[]');if(!Array.isArray(ct))ct=[];}catch(e){ct=[];}
+      return {id:r.Id,titulo:r.Title||'',concelho:r.Concelho||'',regiao:r.Regiao||'',
+        alunos:r.NAlunos==null?null:Number(r.NAlunos),turmas:r.NTurmas==null?null:Number(r.NTurmas),anos:r.AnosEscolaridade||'',
+        formador:r.Formador||'',resp:r.ResponsavelFJ||'',respEmail:(r.ResponsavelEmail||'').toLowerCase(),
+        notas:r.Notas||'',contactos:ct,col:IFM_COLS.some(c=>c.k===r.Coluna)?r.Coluna:'espera',
+        dataCol:r.DataMudancaColuna||r.Created||'',espera:!!r.EmEspera,motivo:r.MotivoEspera||'',dataEspera:r.DataEspera||''};
+    });
+    IFM.hist=(b.d?.results||[]).map(r=>({id:r.Id,escolaId:r.EscolaId,tipo:r.Tipo||'Fase',de:r.De||'',para:r.Para||'',
+      data:r.DataMudanca||r.Created||'',quem:r.Quem||'',nota:r.Nota||''}));
+    IFM.carregado=true;IFM.erro='';
+  }catch(e){
+    IFM.erro=/404|does not exist|n[ãa]o existe/i.test(e.message)?'As listas do IN:FORMAT ainda não existem no SharePoint (FJ_InformatEscolas e FJ_InformatHistorico).':'Não consegui carregar as escolas: '+e.message;
+  }
+}
+async function ifmInit(){
+  const w=el('ifm-wrap');
+  if(!IFM.carregado){if(w)w.innerHTML='<div style="padding:20px;color:var(--text3)">A carregar escolas…</div>';await ifmCarregar();}
+  ifmRender();
+}
+function ifmSetVista(v){
+  IFM.vista=v;
+  el('ifm-btn-quadro')?.classList.toggle('active',v==='quadro');
+  el('ifm-btn-lista')?.classList.toggle('active',v==='lista');
+  ifmRender();
+}
+
+/* ---------- Filtros e resumo ---------- */
+function ifmSelOpcoes(id,primeira,valores){
+  const s=el(id);if(!s)return;
+  const atual=s.value;
+  s.innerHTML=`<option value="">${primeira}</option>`+valores.map(v=>`<option value="${kbEsc(v)}">${kbEsc(v)}</option>`).join('');
+  s.value=valores.includes(atual)?atual:'';
+}
+function ifmFiltradas(){
+  const q=(gv('ifm-q')||'').trim().toLowerCase(),reg=gv('ifm-f-regiao'),resp=gv('ifm-f-resp'),est=gv('ifm-f-estado');
+  return IFM.escolas.filter(e=>{
+    if(reg&&e.regiao!==reg)return false;
+    if(resp&&e.resp!==resp)return false;
+    if(est==='espera'&&!e.espera)return false;
+    if(est==='semformador'&&e.formador)return false;
+    if(q&&!(`${e.titulo} ${e.concelho} ${e.regiao} ${e.formador} ${e.resp}`.toLowerCase().includes(q)))return false;
+    return true;
+  });
+}
+function ifmSetEstado(v){const s=el('ifm-f-estado');if(!s)return;s.value=(s.value===v)?'':v;ifmRender();}
+
+function ifmRender(){
+  const w=el('ifm-wrap');if(!w)return;
+  if(IFM.erro){w.innerHTML=`<div style="padding:16px;background:#FEF2F2;color:#B91C1C;border-radius:10px;font-size:13px">${kbEsc(IFM.erro)}</div>`;el('ifm-resumo').innerHTML='';return;}
+  ifmSelOpcoes('ifm-f-regiao','Todas as regiões',[...new Set([...IFM_REGIOES,...IFM.escolas.map(e=>e.regiao).filter(Boolean)])]);
+  ifmSelOpcoes('ifm-f-resp','Todos os responsáveis FJ',[...new Set(IFM.escolas.map(e=>e.resp).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')));
+  const lista=ifmFiltradas();
+  const nAl=lista.reduce((s,e)=>s+(e.alunos||0),0);
+  const nEsp=lista.filter(e=>e.espera).length,nSF=lista.filter(e=>!e.formador).length;
+  const est=gv('ifm-f-estado');
+  el('ifm-resumo').innerHTML=`
+    <span class="kb-res" style="cursor:default"><span class="kb-res-n">${lista.length}</span><span class="kb-res-l">escolas</span></span>
+    <span class="kb-res" style="cursor:default"><span class="kb-res-n">${nAl}</span><span class="kb-res-l">alunos</span></span>
+    <button class="kb-res${est==='espera'?' on':''}" onclick="ifmSetEstado('espera')"><span class="kb-res-n" style="color:#B45309">${nEsp}</span><span class="kb-res-l">marcadas em espera</span></button>
+    <button class="kb-res${est==='semformador'?' on':''}" onclick="ifmSetEstado('semformador')"><span class="kb-res-n" style="color:#B91C1C">${nSF}</span><span class="kb-res-l">sem formador</span></button>`;
+  w.innerHTML=IFM.vista==='lista'?ifmListaHTML(lista):ifmQuadroHTML(lista);
+}
+
+/* ---------- Quadro ---------- */
+function ifmQuadroHTML(lista){
+  const mobile=window.matchMedia&&window.matchMedia('(max-width:767px)').matches;
+  let h='<div class="kb-scroll"><div class="ifm-board">';
+  IFM_COLS.forEach(col=>{
+    const cs=lista.filter(e=>e.col===col.k).sort((a,b)=>a.titulo.localeCompare(b.titulo,'pt'));
+    const al=cs.reduce((s,e)=>s+(e.alunos||0),0);
+    h+=`<div class="kb-col" data-col="${col.k}" ondragover="gfAcaoDragOver(event)" ondragleave="gfAcaoDragLeave(event)" ondrop="ifmDrop(event,'${col.k}')">
+      <div class="kb-col-h"><span>${kbEsc(col.nome)}</span><span class="kb-cnt">${cs.length}</span></div>
+      <div class="ifm-col-sub">${al} aluno${al===1?'':'s'}</div>
+      <div class="kb-col-b">${cs.map(e=>ifmCartaoHTML(e,mobile)).join('')||'<div class="kb-vazio">—</div>'}</div>
+    </div>`;
+  });
+  return h+'</div></div>';
+}
+function ifmCartaoHTML(e,mobile){
+  const dias=ifmDias(e.dataCol);
+  const nCt=(e.contactos||[]).length;
+  const loc=[e.concelho,e.regiao].filter(Boolean).join(' · ');
+  const dim=[e.alunos!=null?`👥 ${e.alunos} aluno${e.alunos===1?'':'s'}`:'',e.turmas!=null?`${e.turmas} turma${e.turmas===1?'':'s'}`:'',e.anos].filter(Boolean).join(' · ');
+  return `<div class="kb-card ifm-card${e.espera?' ifm-pausa':''}" ${!mobile?`draggable="true" ondragstart="ifmDragStart(event,${e.id})"`:''} onclick="ifmAbrirForm(${e.id})">
+    <div class="kb-card-t">🏫 ${kbEsc(e.titulo)}</div>
+    ${loc?`<div class="kb-card-m">📍 ${kbEsc(loc)}</div>`:''}
+    ${dim?`<div class="kb-card-m">${kbEsc(dim)}</div>`:''}
+    <div class="kb-card-m">${e.formador?'🎓 '+kbEsc(e.formador):(e.col==='formador'?'<span class="kb-tag r">Sem formador</span>':'<span style="color:var(--text3)">Sem formador</span>')}</div>
+    ${e.resp?`<div class="kb-card-m">Resp. FJ: ${kbEsc(e.resp)}</div>`:''}
+    ${e.espera?`<div class="kb-motivo" title="Motivo da espera">⏸ Em espera${e.motivo?': '+kbEsc(e.motivo):''}</div>`:''}
+    <div class="kb-card-f">
+      <span class="kb-tag${e.espera?' a':''}" title="Dias desde a última mudança de fase">${dias} d na fase</span>
+      ${nCt?`<span class="kb-tag" title="Contactos registados">☎ ${nCt}</span>`:''}
+      ${e.notas?`<span class="kb-tag" title="Tem notas">📝</span>`:''}
+      <button class="ifm-btn-p${e.espera?' on':''}" title="${e.espera?'Retomar (tirar a marca Em espera)':'Marcar Em espera'}" onclick="event.stopPropagation();ifmEsperaToggle(${e.id})">${e.espera?'▶ Retomar':'⏸ Em espera'}</button>
+      <select class="kb-menu" onclick="event.stopPropagation()" onchange="ifmMenuMover(${e.id},this)" aria-label="Mudar de fase"><option value="">Mover para…</option>${IFM_COLS.filter(x=>x.k!==e.col).map(x=>`<option value="${x.k}">${kbEsc(x.nome)}</option>`).join('')}</select>
+    </div>
+  </div>`;
+}
+
+/* ---------- Lista ---------- */
+function ifmListaHTML(lista){
+  if(!lista.length)return '<div class="empty">Sem escolas. Usa "+ Nova escola" para começar.</div>';
+  const ord=IFM_COLS.map(c=>c.k);
+  const l=[...lista].sort((a,b)=>ord.indexOf(a.col)-ord.indexOf(b.col)||a.titulo.localeCompare(b.titulo,'pt'));
+  return `<div class="table-wrap"><table><thead><tr><th>Escola</th><th>Região</th><th>Concelho</th><th>Fase</th><th>Alunos</th><th>Turmas</th><th>Formador</th><th>Resp. FJ</th><th>Na fase</th><th>Espera</th></tr></thead><tbody>${l.map(e=>`
+    <tr style="cursor:pointer" onclick="ifmAbrirForm(${e.id})">
+      <td><strong>${kbEsc(e.titulo)}</strong></td><td>${kbEsc(e.regiao)||'—'}</td><td>${kbEsc(e.concelho)||'—'}</td>
+      <td>${kbEsc(ifmNomeCol(e.col))}</td><td>${e.alunos==null?'—':e.alunos}</td><td>${e.turmas==null?'—':e.turmas}</td>
+      <td>${kbEsc(e.formador)||'—'}</td><td>${kbEsc(e.resp)||'—'}</td><td>${ifmDias(e.dataCol)} d</td>
+      <td>${e.espera?`<span class="kb-tag a" title="${kbEsc(e.motivo)}">⏸ ${kbEsc(e.motivo)||'Em espera'}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- Mover (arrastar ou menu) ---------- */
+function ifmDragStart(ev,id){IFM.dragId=id;ev.dataTransfer.effectAllowed='move';try{ev.dataTransfer.setData('text/plain',String(id));}catch(e){}}
+function ifmDrop(ev,colKey){
+  ev.preventDefault();ev.currentTarget.style.outline='';
+  let id=IFM.dragId;if(!id){try{id=ev.dataTransfer.getData('text/plain');}catch(e){}}
+  IFM.dragId=null;if(id)ifmMover(Number(id),colKey);
+}
+function ifmMenuMover(id,sel){const v=sel.value;sel.value='';if(v)ifmMover(id,v);}
+async function ifmTipoLista(l){return {__metadata:{type:await auGetListType(l)}};}
+async function ifmRegistarHist(escolaId,tipo,de,para,nota,dataIso){
+  const body=Object.assign(await ifmTipoLista(IFM_HIS),{Title:String(escolaId),EscolaId:escolaId,Tipo:tipo,De:de,Para:para,DataMudanca:dataIso||new Date().toISOString(),Quem:ifmQuem(),Nota:nota||''});
+  const r=await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_HIS}')/items`,body,'POST');
+  const j=await r.json();
+  IFM.hist.push({id:j.d?.Id,escolaId,tipo,de,para,data:body.DataMudanca,quem:body.Quem,nota:nota||''});
+}
+async function ifmMover(id,colKey){
+  const e=IFM.escolas.find(x=>x.id===id);if(!e||e.col===colKey)return;
+  const antes={col:e.col,dataCol:e.dataCol},agora=new Date().toISOString();
+  e.col=colKey;e.dataCol=agora;ifmRender();
+  try{
+    const body=Object.assign(await ifmTipoLista(IFM_ESC),{Coluna:colKey,DataMudancaColuna:agora});
+    await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_ESC}')/items(${id})`,body,'MERGE','*');
+    await ifmRegistarHist(id,'Fase',antes.col,colKey,'',agora);
+  }catch(err){
+    Object.assign(e,antes);ifmRender();
+    showNotif('Não consegui mover a escola: '+err.message,'warn');
+  }
+}
+
+/* ---------- Marca "Em espera" (a partir do cartão) ---------- */
+function ifmEsperaToggle(id){
+  const e=IFM.escolas.find(x=>x.id===id);if(!e)return;
+  if(e.espera){ifmDefinirEspera(id,false,'');return;}
+  IFM.espId=id;
+  el('ifm-esp-escola').textContent=e.titulo;el('ifm-esp-txt').value='';el('ifm-esp-err').style.display='none';
+  el('ifm-esp-ov').classList.add('open');setTimeout(()=>el('ifm-esp-txt')?.focus(),50);
+}
+function ifmEspFechar(){IFM.espId=null;el('ifm-esp-ov')?.classList.remove('open');}
+function ifmEspConfirmar(){
+  const m=(el('ifm-esp-txt').value||'').trim();
+  if(!m){el('ifm-esp-err').style.display='block';return;}
+  const id=IFM.espId;ifmEspFechar();if(id)ifmDefinirEspera(id,true,m);
+}
+async function ifmDefinirEspera(id,valor,motivo){
+  const e=IFM.escolas.find(x=>x.id===id);if(!e)return;
+  const antes={espera:e.espera,motivo:e.motivo,dataEspera:e.dataEspera},agora=new Date().toISOString();
+  e.espera=valor;e.motivo=valor?motivo:'';e.dataEspera=valor?agora:'';ifmRender();
+  try{
+    const body=Object.assign(await ifmTipoLista(IFM_ESC),{EmEspera:valor,MotivoEspera:e.motivo,DataEspera:valor?agora:null});
+    await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_ESC}')/items(${id})`,body,'MERGE','*');
+    await ifmRegistarHist(id,'Espera','',valor?'Em espera':'Retomada',valor?motivo:'',agora);
+  }catch(err){Object.assign(e,antes);ifmRender();showNotif('Não consegui atualizar a escola: '+err.message,'warn');}
+}
+
+/* ---------- Formulário ---------- */
+function ifmCtLinha(c){
+  c=c||{};
+  return `<div class="ifm-ct-row"><input data-ct="nome" placeholder="Nome" value="${kbEsc(c.nome||'')}"><input data-ct="cargo" placeholder="Cargo" value="${kbEsc(c.cargo||'')}"><input data-ct="email" placeholder="Email" value="${kbEsc(c.email||'')}"><input data-ct="tel" placeholder="Telefone" value="${kbEsc(c.tel||'')}"><button class="btn btn-sm" type="button" title="Remover contacto" onclick="this.parentElement.remove()">✕</button></div>`;
+}
+function ifmAddContacto(){el('ifm-contactos').insertAdjacentHTML('beforeend',ifmCtLinha());}
+function ifmEsperaForm(){el('ifm-motivo').style.display=el('ifm-espera').checked?'block':'none';}
+function ifmAbrirForm(id){
+  const e=id?IFM.escolas.find(x=>x.id===id):null;
+  IFM.editId=e?e.id:null;
+  el('ifm-form-t').textContent=e?e.titulo:'Nova escola';
+  el('ifm-nome').value=e?e.titulo:'';
+  el('ifm-regiao').innerHTML='<option value="">—</option>'+[...new Set([...IFM_REGIOES,...(e&&e.regiao?[e.regiao]:[])])].map(r=>`<option value="${kbEsc(r)}">${kbEsc(r)}</option>`).join('');
+  el('ifm-regiao').value=e?e.regiao:'';
+  el('ifm-concelho').value=e?e.concelho:'';
+  el('ifm-alunos').value=e&&e.alunos!=null?e.alunos:'';
+  el('ifm-turmas').value=e&&e.turmas!=null?e.turmas:'';
+  el('ifm-anos').value=e?e.anos:'';
+  el('ifm-fase').innerHTML=IFM_COLS.map(c=>`<option value="${c.k}">${kbEsc(c.nome)}</option>`).join('');
+  el('ifm-fase').value=e?e.col:'espera';
+  el('ifm-formador').value=e?e.formador:'';
+  const nomes=(fjUtilizadores||[]).map(u=>u.titulo).filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt'));
+  if(e&&e.resp&&!nomes.includes(e.resp))nomes.push(e.resp);
+  el('ifm-resp').innerHTML='<option value="">— Sem responsável —</option>'+nomes.map(n=>`<option value="${kbEsc(n)}">${kbEsc(n)}</option>`).join('');
+  el('ifm-resp').value=e?e.resp:'';
+  el('ifm-espera').checked=!!(e&&e.espera);el('ifm-motivo').value=e?e.motivo:'';ifmEsperaForm();
+  el('ifm-contactos').innerHTML=((e&&e.contactos.length)?e.contactos:[{}]).map(ifmCtLinha).join('');
+  el('ifm-notas').value=e?e.notas:'';
+  const pv=el('ifm-notas-prev');if(pv){pv.style.display='none';const b=el('ifm-notas-prevbtn');if(b)b.textContent='Pré-visualizar';}
+  el('ifm-hist').innerHTML=e?ifmHistHTML(e):'';
+  el('ifm-err').style.display='none';
+  el('ifm-btn-del').style.display=(e&&plCanSeeAll())?'inline-block':'none';
+  el('ifm-ov').classList.add('open');
+  setTimeout(()=>el('ifm-nome')?.focus(),50);
+}
+function ifmFecharForm(){IFM.editId=null;el('ifm-ov')?.classList.remove('open');}
+function ifmLerContactos(){
+  return [...document.querySelectorAll('#ifm-contactos .ifm-ct-row')].map(r=>{
+    const o={};r.querySelectorAll('input[data-ct]').forEach(i=>{o[i.dataset.ct]=i.value.trim();});return o;
+  }).filter(o=>o.nome||o.cargo||o.email||o.tel);
+}
+async function ifmGuardar(){
+  const err=m=>{const x=el('ifm-err');x.textContent=m;x.style.display='block';};
+  const nome=gv('ifm-nome').trim();
+  if(!nome){err('Indica o nome da escola.');return;}
+  const espera=el('ifm-espera').checked,motivo=gv('ifm-motivo').trim();
+  if(espera&&!motivo){err('Indica o motivo da espera.');return;}
+  const e=IFM.editId?IFM.escolas.find(x=>x.id===IFM.editId):null;
+  const fase=gv('ifm-fase')||'espera',agora=new Date().toISOString();
+  const num=id=>{const v=gv(id).trim();return v===''?null:Number(v);};
+  const sel=el('ifm-resp'),resp=sel.value,u=(fjUtilizadores||[]).find(x=>x.titulo===resp);
+  const btn=el('ifm-btn-save');btn.disabled=true;btn.textContent='A guardar…';
+  try{
+    const body=Object.assign(await ifmTipoLista(IFM_ESC),{Title:nome,Concelho:gv('ifm-concelho').trim(),Regiao:gv('ifm-regiao'),
+      NAlunos:num('ifm-alunos'),NTurmas:num('ifm-turmas'),AnosEscolaridade:gv('ifm-anos').trim(),Formador:gv('ifm-formador').trim(),
+      ResponsavelFJ:resp,ResponsavelEmail:u?(u.email||''):'',Notas:gv('ifm-notas'),Contactos:JSON.stringify(ifmLerContactos()),
+      Coluna:fase,EmEspera:espera,MotivoEspera:espera?motivo:''});
+    const faseMudou=!e||e.col!==fase,esperaMudou=!!(e&&e.espera)!==espera||(!e&&espera);
+    if(faseMudou)body.DataMudancaColuna=agora;
+    if(esperaMudou)body.DataEspera=espera?agora:null;
+    let id;
+    if(e){
+      await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_ESC}')/items(${e.id})`,body,'MERGE','*');id=e.id;
+    }else{
+      const r=await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_ESC}')/items`,body,'POST');id=(await r.json()).d.Id;
+    }
+    if(faseMudou)await ifmRegistarHist(id,'Fase',e?e.col:'',fase,'',agora);
+    if(esperaMudou)await ifmRegistarHist(id,'Espera','',espera?'Em espera':'Retomada',espera?motivo:'',agora);
+    await ifmCarregar();
+    ifmFecharForm();ifmRender();
+    showNotif('Escola guardada.','success');
+  }catch(ex){err('Não consegui guardar: '+ex.message);}
+  finally{btn.disabled=false;btn.textContent='Guardar';}
+}
+async function ifmEliminar(){
+  const e=IFM.escolas.find(x=>x.id===IFM.editId);if(!e)return;
+  if(!confirm(`Eliminar a escola "${e.titulo}" e o seu histórico? Esta ação não pode ser desfeita.`))return;
+  try{
+    for(const h of IFM.hist.filter(x=>x.escolaId===e.id))
+      await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_HIS}')/items(${h.id})`,null,'DELETE','*');
+    await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_ESC}')/items(${e.id})`,null,'DELETE','*');
+    await ifmCarregar();ifmFecharForm();ifmRender();showNotif('Escola eliminada.','success');
+  }catch(ex){const x=el('ifm-err');x.textContent='Não consegui eliminar: '+ex.message;x.style.display='block';}
+}
+
+/* ---------- Histórico: cronologia + dias em cada fase ---------- */
+function ifmDiasPorFase(e){
+  const fases=IFM.hist.filter(h=>h.escolaId===e.id&&h.tipo==='Fase').sort((a,b)=>new Date(a.data)-new Date(b.data));
+  const m={};
+  fases.forEach((h,i)=>{
+    const fim=i+1<fases.length?fases[i+1].data:null;
+    m[h.para]=(m[h.para]||0)+ifmDias(h.data,fim);
+  });
+  return m;
+}
+function ifmHistHTML(e){
+  const hs=IFM.hist.filter(h=>h.escolaId===e.id).sort((a,b)=>new Date(a.data)-new Date(b.data));
+  const dpf=ifmDiasPorFase(e);
+  const linhasDias=IFM_COLS.filter(c=>dpf[c.k]!=null).map(c=>`<tr><td>${kbEsc(c.nome)}${c.k===e.col?' <span class="kb-tag">atual</span>':''}</td><td style="text-align:right">${dpf[c.k]} d</td></tr>`).join('');
+  const linhas=hs.map(h=>{
+    const desc=h.tipo==='Espera'?(h.para==='Em espera'?`⏸ Marcada Em espera${h.nota?': '+kbEsc(h.nota):''}`:'▶ Retomada'):`${h.de?kbEsc(ifmNomeCol(h.de))+' → ':'Criada em '}<strong>${kbEsc(ifmNomeCol(h.para))}</strong>`;
+    return `<tr><td style="width:150px"><input type="date" class="ifm-in" style="padding:4px 6px;font-size:12px" value="${ifmYmd(h.data)}" onchange="ifmEditarData(${h.id},this.value)"></td><td>${desc}</td><td style="color:var(--text3)">${kbEsc(h.quem)}</td></tr>`;
+  }).join('');
+  return `<label class="ifm-lbl">Dias em cada fase</label>
+    ${linhasDias?`<table class="ifm-h-t" style="max-width:460px;margin-bottom:10px"><tbody>${linhasDias}</tbody></table>`:'<div style="font-size:12px;color:var(--text3);margin-bottom:10px">Sem histórico de fases.</div>'}
+    <label class="ifm-lbl">Cronologia (podes corrigir a data de cada mudança)</label>
+    ${linhas?`<table class="ifm-h-t"><thead><tr><th>Data</th><th>Mudança</th><th>Quem</th></tr></thead><tbody>${linhas}</tbody></table>`:'<div style="font-size:12px;color:var(--text3)">Sem registos.</div>'}`;
+}
+async function ifmEditarData(histId,ymd){
+  const h=IFM.hist.find(x=>x.id===histId);if(!h||!ymd)return;
+  const iso=ifmIsoDoDia(ymd),antes=h.data;h.data=iso;
+  try{
+    await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_HIS}')/items(${histId})`,Object.assign(await ifmTipoLista(IFM_HIS),{DataMudanca:iso}),'MERGE','*');
+    const e=IFM.escolas.find(x=>x.id===h.escolaId);
+    if(e&&h.tipo==='Fase'){
+      const ult=IFM.hist.filter(x=>x.escolaId===e.id&&x.tipo==='Fase').sort((a,b)=>new Date(b.data)-new Date(a.data))[0];
+      if(ult&&ult.id===h.id){
+        e.dataCol=iso;
+        await spWrite(`${SP}/_api/web/lists/getbytitle('${IFM_ESC}')/items(${e.id})`,Object.assign(await ifmTipoLista(IFM_ESC),{DataMudancaColuna:iso}),'MERGE','*');
+      }
+    }
+    if(e)el('ifm-hist').innerHTML=ifmHistHTML(e);
+    ifmRender();
+  }catch(ex){h.data=antes;showNotif('Não consegui corrigir a data: '+ex.message,'warn');}
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -18691,6 +19157,252 @@ function auSetupSidebar(){
   auAplicarVisAnalise();
   show('au-lbl-admin',admin?'block':'none');
   show('au-nav-admin',admin?'flex':'none');
+  show('au-nav-resumo',admin?'flex':'none');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ═══ Fase 86 — Resumo dos trabalhadores (PE e Responsável de RH) ═══
+// Férias, compensação, doença e total de dias de ausência de cada pessoa, por ano.
+// ═══════════════════════════════════════════════════════════════════
+let _auRes={ano:new Date().getFullYear(),area:'',q:''};
+const AU_RES_OUTRAS=['Luto','Casamento','Assistência à família','Consulta médica','Ausência injustificada','Outro'];
+function auResOk(p){return ['Aprovado','Aprovado N1'].includes(p.estado);}
+function auResR(n){return Math.round(n*100)/100;}
+function auResumoInit(){
+  if(!auPodeAdministrar()){showNotif('O resumo dos trabalhadores está disponível para o Presidente Executivo e para o Responsável de RH.','error');return auNav('dashboard');}
+  auRenderResumo();
+}
+// Números de uma pessoa num ano (mesmas regras do saldo de férias de cada trabalhador)
+function auResumoLinha(email,ano){
+  const hoje=auHoje(),a=String(ano);
+  const meus=AU_PEDIDOS.filter(p=>p.colEmail===email&&p.inicio&&p.inicio.startsWith(a)&&!auEhCredito(p));
+  const soma=(l,f)=>auResR(l.reduce((s,p)=>s+(f?f(p):(p.dias||0)),0));
+  const fer=meus.filter(p=>p.tipo==='Férias'&&auResOk(p));
+  const sd=auGetSaldo(email,ano),pf=auPlafondComp(email);
+  const comp=meus.filter(p=>p.tipo==='Compensação'&&auResOk(p));
+  const doenca=meus.filter(p=>p.tipo==='Doença'&&auResOk(p));
+  const outras=meus.filter(p=>!['Férias','Compensação','Doença'].includes(p.tipo)&&auResOk(p));
+  const r={
+    direito:sd.direito,
+    gozados:soma(fer.filter(p=>p.fim<=hoje)),
+    marcados:soma(fer.filter(p=>p.fim>hoje)),
+    pendentes:sd.pending,
+    disponiveis:sd.disponivel,
+    compDisp:pf.disponivel,
+    compGoz:soma(comp,auValorComp),
+    doenca:soma(doenca),
+    outras:soma(outras)
+  };
+  r.total=auResR(r.gozados+r.marcados+r.compGoz+r.doenca+r.outras);
+  return r;
+}
+function auResumoDados(){
+  const ano=_auRes.ano,q=(_auRes.q||'').toLowerCase();
+  return fjUtilizadores.filter(u=>u.email).filter(u=>{
+    if(_auRes.area&&auAreaDeEmail(u.email)!==_auRes.area)return false;
+    if(q&&!(u.titulo||'').toLowerCase().includes(q)&&!u.email.includes(q))return false;
+    return true;
+  }).sort((a,b)=>(a.titulo||'').localeCompare(b.titulo||'','pt')).map(u=>({u,r:auResumoLinha(u.email,ano)}));
+}
+function auResSet(campo,v){_auRes[campo]=campo==='ano'?+v:v;auRenderResumo();}
+function auRenderResumo(){
+  const wrap=document.getElementById('au-resumo-wrap');if(!wrap)return;
+  const anoAt=new Date().getFullYear();
+  const anos=[...new Set([anoAt-1,anoAt,anoAt+1,_auRes.ano])].sort();
+  const areas=[...new Set(fjUtilizadores.filter(u=>u.email).map(u=>auAreaDeEmail(u.email)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const dados=auResumoDados();
+  const tot={};['direito','gozados','marcados','pendentes','disponiveis','compDisp','compGoz','doenca','outras','total'].forEach(k=>{tot[k]=auResR(dados.reduce((s,d)=>s+d.r[k],0));});
+  const th='padding:7px 8px;font-size:11px;text-transform:uppercase;color:var(--text2);text-align:right;white-space:nowrap';
+  const td='padding:7px 8px;text-align:right;border-top:0.5px solid var(--border)';
+  const grp=(t,n,cor)=>`<th colspan="${n}" style="padding:6px 8px;font-size:11px;font-weight:700;text-align:center;color:${cor};border-bottom:2px solid ${cor}">${t}</th>`;
+  const num=(v,cor,neg)=>`<td style="${td}${cor?';color:'+cor:''};${v===0?'opacity:.45':''}">${v}</td>`;
+  wrap.innerHTML=`
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <select class="flt" onchange="auResSet('ano',this.value)">${anos.map(a=>`<option ${a===_auRes.ano?'selected':''}>${a}</option>`).join('')}</select>
+      <select class="flt" onchange="auResSet('area',this.value)"><option value="">Área: todas</option>${areas.map(a=>`<option ${a===_auRes.area?'selected':''}>${a}</option>`).join('')}</select>
+      <div class="search-wrap" style="max-width:240px"><span class="si">&#9906;</span><input type="text" placeholder="Pesquisar trabalhador..." value="${(_auRes.q||'').replace(/"/g,'&quot;')}" oninput="_auRes.q=this.value;auRenderResumoTabela()"></div>
+      <span style="flex:1"></span>
+      <button class="btn btn-sm" onclick="auResumoCSV()">Exportar CSV</button>
+    </div>
+    <div class="table-wrap" style="overflow-x:auto"><table class="au-res-t" style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead>
+        <tr><th></th><th></th>${grp('Férias',5,'#2563EB')}${grp('Compensação',2,'#0F6E56')}<th></th><th></th><th></th></tr>
+        <tr><th style="${th};text-align:left">Trabalhador</th><th style="${th};text-align:left">Área</th>
+          <th style="${th}" title="Dias de direito do ano (com transitados)">Direito</th><th style="${th}" title="Aprovadas e já terminadas">Gozados</th><th style="${th}" title="Aprovadas, ainda por gozar">Marcados</th><th style="${th}" title="Pedidas, a aguardar aprovação">Pendentes</th><th style="${th}" title="Direito menos marcados, gozados e pendentes">Disponíveis</th>
+          <th style="${th}" title="Plafond de compensação ainda por gozar (acumulado)">Disponível</th><th style="${th}" title="Dias de compensação gozados no ano">Gozada</th>
+          <th style="${th}" title="Dias de doença aprovados no ano">Doença</th><th style="${th}" title="Luto, casamento, assistência à família, consulta, injustificada e outras">Outras</th><th style="${th}" title="Férias + compensação + doença + outras (aprovadas no ano)">Total ausências</th></tr>
+      </thead>
+      <tbody id="au-resumo-tbody"></tbody>
+    </table></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">Dias úteis de pedidos aprovados (incluindo os já aprovados pelo 1.º nível) com início em ${_auRes.ano}. O plafond de compensação é um saldo acumulado, por isso não depende do ano. Clica numa linha para ver os pedidos da pessoa.</div>`;
+  auRenderResumoTabela();
+}
+function auRenderResumoTabela(){
+  const tb=document.getElementById('au-resumo-tbody');if(!tb)return;
+  const dados=auResumoDados();
+  const td='padding:7px 8px;text-align:right;border-top:0.5px solid var(--border)';
+  const c=(v,cor,b)=>`<td style="${td}${cor?';color:'+cor:''}${b?';font-weight:700':''}${v===0?';opacity:.4':''}">${v}</td>`;
+  const tot={};['direito','gozados','marcados','pendentes','disponiveis','compDisp','compGoz','doenca','outras','total'].forEach(k=>{tot[k]=auResR(dados.reduce((s,d)=>s+d.r[k],0));});
+  tb.innerHTML=dados.length?dados.map(({u,r})=>`<tr style="cursor:pointer" onclick="auResumoDetalhe('${u.email}')" onmouseover="this.style.background='var(--bg3,#f3f5f9)'" onmouseout="this.style.background=''">
+      <td style="padding:7px 8px;border-top:0.5px solid var(--border);font-weight:600">${u.titulo||u.email}</td>
+      <td style="padding:7px 8px;border-top:0.5px solid var(--border);color:var(--text3)">${auAreaDeEmail(u.email)||'—'}</td>
+      ${c(r.direito)}${c(r.gozados)}${c(r.marcados)}${c(r.pendentes,'var(--amber)')}${c(r.disponiveis,'var(--green-mid)',true)}
+      ${c(r.compDisp,'#0F6E56',true)}${c(r.compGoz)}${c(r.doenca,'#DC2626')}${c(r.outras)}${c(r.total,'',true)}
+    </tr>`).join('')+`<tr style="background:var(--bg3,#f3f5f9);font-weight:700"><td style="padding:8px;border-top:2px solid var(--border2)">Total (${dados.length})</td><td style="border-top:2px solid var(--border2)"></td>
+      ${['direito','gozados','marcados','pendentes','disponiveis','compDisp','compGoz','doenca','outras','total'].map(k=>`<td style="padding:8px;text-align:right;border-top:2px solid var(--border2)">${tot[k]}</td>`).join('')}</tr>`
+    :`<tr><td colspan="12" style="padding:24px;text-align:center;color:var(--text3)">Sem trabalhadores para mostrar.</td></tr>`;
+}
+// Detalhe de uma pessoa: dias por tipo e lista de pedidos do ano
+function auResumoDetalhe(email){
+  const ano=_auRes.ano,u=fjUtilizadores.find(x=>x.email===email);
+  const meus=AU_PEDIDOS.filter(p=>p.colEmail===email&&p.inicio&&p.inicio.startsWith(String(ano))).sort((a,b)=>a.inicio<b.inicio?-1:1);
+  const tipos=['Férias','Compensação','Doença',...AU_RES_OUTRAS];
+  const val=p=>p.tipo==='Compensação'?auValorComp(p):(p.dias||0);
+  const porTipo=tipos.map(t=>{
+    const l=meus.filter(p=>p.tipo===t&&!auEhCredito(p));
+    const ap=auResR(l.filter(auResOk).reduce((s,p)=>s+val(p),0)),pe=auResR(l.filter(p=>p.estado==='Pendente').reduce((s,p)=>s+val(p),0));
+    const rec=auResR(l.filter(p=>['Recusado','Cancelado'].includes(p.estado)).reduce((s,p)=>s+val(p),0));
+    return{t,ap,pe,rec,n:l.length};
+  }).filter(x=>x.n>0);
+  const cell='padding:5px 8px;border-top:0.5px solid var(--border)';
+  const pf=auPlafondComp(email),ln=auResumoLinha(email,ano);
+  const ov=document.getElementById('au-res-ov');
+  document.getElementById('au-res-t').textContent=`${u?.titulo||email} · ${ano}`;
+  document.getElementById('au-res-b').innerHTML=`
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      ${[['Férias disponíveis',ln.disponiveis,'var(--green-mid)'],['Férias gozadas',ln.gozados,''],['Férias marcadas',ln.marcados,''],['Compensação disponível',ln.compDisp,'#0F6E56'],['Doença',ln.doenca,'#DC2626'],['Total de ausências',ln.total,'']].map(([l,v,c])=>`<div style="background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:8px 12px"><div style="font-size:18px;font-weight:700${c?';color:'+c:''}">${v}</div><div style="font-size:11px;color:var(--text2)">${l}</div></div>`).join('')}
+    </div>
+    <div style="font-size:12px;font-weight:600;margin:8px 0 4px">Dias por tipo</div>
+    <table class="au-res-d" style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:12px"><thead><tr style="color:var(--text2);text-align:right"><th style="text-align:left;padding:4px 8px">Tipo</th><th style="padding:4px 8px">Aprovados</th><th style="padding:4px 8px">Pendentes</th><th style="padding:4px 8px">Recusados/cancelados</th></tr></thead><tbody>
+      ${porTipo.map(x=>`<tr><td style="${cell}">${auTipoIcon(x.t)} ${x.t}</td><td style="${cell};text-align:right;font-weight:600">${x.ap}</td><td style="${cell};text-align:right">${x.pe}</td><td style="${cell};text-align:right;color:var(--text3)">${x.rec}</td></tr>`).join('')||`<tr><td colspan="4" style="padding:10px;color:var(--text3)">Sem pedidos neste ano.</td></tr>`}
+    </tbody></table>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px">Plafond de compensação (acumulado): ${pf.aprovado} ganho(s) · ${pf.gozado} gozado(s) · ${pf.reservado} em pedido · <strong>${pf.disponivel} disponível</strong>${pf.emAprovacao?` · ${pf.emAprovacao} a aguardar aprovação`:''}</div>
+    <div style="font-size:12px;font-weight:600;margin:8px 0 4px">Pedidos</div>
+    <table class="au-res-d" style="width:100%;border-collapse:collapse;font-size:12px"><tbody>
+      ${meus.map(p=>`<tr><td style="${cell}">${auTipoIcon(p.tipo)} ${p.tipo}</td><td style="${cell}">${auPeriodoTxt(p)}</td><td style="${cell};text-align:right;white-space:nowrap">${auEhCredito(p)?'+'+auValorComp(p):val(p)+' d'}</td><td style="${cell}">${auBadge(p.estado)}</td></tr>`).join('')||`<tr><td style="padding:10px;color:var(--text3)">Sem pedidos.</td></tr>`}
+    </tbody></table>`;
+  ov.classList.add('open');
+}
+function auResumoFechar(){document.getElementById('au-res-ov')?.classList.remove('open');}
+function auResumoCSV(){
+  const cab=['Trabalhador','Email','Área','Ano','Férias: direito','Férias: gozados','Férias: marcados','Férias: pendentes','Férias: disponíveis','Compensação: disponível','Compensação: gozada no ano','Doença','Outras ausências','Total de ausências'];
+  const esc=v=>{v=String(v==null?'':v);return /[";\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const num=v=>String(v).replace('.',',');
+  const rows=[cab.join(';')];
+  auResumoDados().forEach(({u,r})=>rows.push([u.titulo||u.email,u.email,auAreaDeEmail(u.email),_auRes.ano,r.direito,r.gozados,r.marcados,r.pendentes,r.disponiveis,r.compDisp,r.compGoz,r.doenca,r.outras,r.total].map((v,i)=>i>=4?num(v):esc(v)).join(';')));
+  const blob=new Blob(['﻿'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=`Resumo_ausencias_${_auRes.ano}.csv`;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ═══ Fase 87 — Dias dados pela FJ a todos (ex.: 24 de dezembro) ═══
+// Só o Presidente Executivo. Guarda-se em FJ_Feriados com o título "Dispensa FJ: motivo", por isso
+// conta como dia não útil (não gasta férias, não pede registo de ponto) e aparece no mapa de férias.
+// ═══════════════════════════════════════════════════════════════════
+const AU_DISP_PREFIXO='Dispensa FJ: ';
+function auSouPE(){return userCargo()==='Presidente Executivo';}
+function auEhDispensa(f){return !!f&&String(f.nome||'').startsWith(AU_DISP_PREFIXO);}
+function auDispAmbitoTxt(a){return !a||a==='Nacional'?'Toda a FJ':'Só '+a;}
+// Pedidos (não recusados/cancelados) que cobrem a data, com os dias antes e depois de a data ser dia não útil
+function auDispAfetados(data,ambito,tirar){
+  const prov={data,ambito:ambito==='Nacional'?'Nacional':ambito,nome:AU_DISP_PREFIXO+'__prev'};
+  const ant=AU_FERIADOS_DET;
+  AU_FERIADOS_DET=tirar?ant.filter(f=>!(f.data===data&&auEhDispensa(f)&&(f.ambito||'Nacional')===(ambito||'Nacional'))):ant.concat([prov]);
+  const r=[];
+  try{
+    AU_PEDIDOS.filter(p=>!['Recusado','Cancelado'].includes(p.estado)&&!auEhCredito(p)&&p.inicio<=data&&p.fim>=data).forEach(p=>{
+      const depois=auCalcDiasUteis(p.inicio,p.fim,p.colEmail);
+      if(depois!==p.dias)r.push({p,antes:p.dias||0,depois});
+    });
+  }finally{AU_FERIADOS_DET=ant;}
+  return r;
+}
+async function auDispCarregar(){
+  const d=await spRead(`${SP}/_api/web/lists/getbytitle('${AU_FERIADOS_LIST}')/items?$select=Id,Data,Title,Ambito&$top=500`).catch(()=>spRead(`${SP}/_api/web/lists/getbytitle('${AU_FERIADOS_LIST}')/items?$select=Id,Data,Title&$top=500`));
+  return (d.d?.results||[]).filter(r=>String(r.Title||'').startsWith(AU_DISP_PREFIXO)).map(r=>({id:r.Id,data:r.Data?String(r.Data).split('T')[0]:'',nome:String(r.Title).slice(AU_DISP_PREFIXO.length),ambito:r.Ambito||'Nacional'}))
+    .sort((a,b)=>a.data<b.data?-1:1);
+}
+async function auDispAbrir(){
+  if(!auSouPE()){showNotif('Só o Presidente Executivo pode dar um dia a todos.','error');return;}
+  document.getElementById('au-disp-data').value='';document.getElementById('au-disp-nome').value='';
+  document.getElementById('au-disp-ambito').value='Nacional';document.getElementById('au-disp-err').style.display='none';
+  document.getElementById('au-disp-prev').innerHTML='';
+  document.getElementById('au-disp-ov').classList.add('open');
+  await auDispLista();
+}
+function auDispFechar(){document.getElementById('au-disp-ov')?.classList.remove('open');}
+async function auDispLista(){
+  const el=document.getElementById('au-disp-lista');
+  el.innerHTML='<div style="color:var(--text3);font-size:12px">A carregar…</div>';
+  try{
+    const l=await auDispCarregar();
+    el.innerHTML=l.length?`<table class="au-res-d" style="width:100%;border-collapse:collapse;font-size:12px"><tbody>${l.map(x=>`<tr><td style="padding:5px 8px;border-top:0.5px solid var(--border);white-space:nowrap">${auDMY(x.data)}</td><td style="padding:5px 8px;border-top:0.5px solid var(--border)">${x.nome.replace(/</g,'&lt;')}</td><td style="padding:5px 8px;border-top:0.5px solid var(--border);color:var(--text3)">${auDispAmbitoTxt(x.ambito)}</td><td style="padding:5px 8px;border-top:0.5px solid var(--border);text-align:right"><button class="btn btn-sm btn-danger" onclick="auDispRemover(${x.id},'${x.data}','${x.ambito}')">Remover</button></td></tr>`).join('')}</tbody></table>`
+      :'<div style="color:var(--text3);font-size:12px">Ainda não foi dado nenhum dia.</div>';
+  }catch(e){el.innerHTML=`<div style="color:#B91C1C;font-size:12px">Não consegui carregar: ${e.message}</div>`;}
+}
+function auDispPrever(){
+  const d=document.getElementById('au-disp-data').value,amb=document.getElementById('au-disp-ambito').value,box=document.getElementById('au-disp-prev');
+  if(!d){box.innerHTML='';return;}
+  const w=auDow(d);
+  if(w===0||w===6){box.innerHTML='<div style="color:#B45309">Este dia é fim de semana.</div>';return;}
+  const af=auDispAfetados(d,amb,false);
+  box.innerHTML=af.length?`<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 10px"><b>${af.length} pedido${af.length===1?'':'s'} já inclui${af.length===1?'':'em'} este dia.</b> Os dias passam a ser recalculados (o dia deixa de ser descontado):<br>${af.slice(0,12).map(x=>`${auNomeDeEmail(x.p.colEmail)} · ${x.p.tipo} ${auDMY(x.p.inicio)}→${auDMY(x.p.fim)}: ${x.antes} → ${x.depois} d`).join('<br>')}${af.length>12?`<br>e mais ${af.length-12}…`:''}</div>`:'<div style="color:var(--text3)">Nenhum pedido existente inclui este dia.</div>';
+}
+async function auDispRecalcular(afetados){
+  const tp=await auGetListType(AU_LIST);let n=0;
+  for(const x of afetados){
+    const depois=auCalcDiasUteis(x.p.inicio,x.p.fim,x.p.colEmail);
+    if(depois===x.p.dias)continue;
+    await spWrite(`${SP}/_api/web/lists/getbytitle('${AU_LIST}')/items(${x.p.id})`,{__metadata:{type:tp},DiasUteis:depois},'MERGE');
+    x.p.dias=depois;n++;
+  }
+  return n;
+}
+async function auDispDar(){
+  const err=m=>{const e=document.getElementById('au-disp-err');e.textContent=m;e.style.display='block';};
+  if(!auSouPE()){err('Só o Presidente Executivo pode dar um dia a todos.');return;}
+  const data=document.getElementById('au-disp-data').value,nome=document.getElementById('au-disp-nome').value.trim(),amb=document.getElementById('au-disp-ambito').value;
+  if(!data){err('Escolhe a data.');return;}
+  if(!nome){err('Indica o motivo (ex.: Véspera de Natal).');return;}
+  const w=auDow(data);if(w===0||w===6){err('Esse dia já é fim de semana.');return;}
+  if((AU_FERIADOS_DET||[]).some(f=>f.data===data&&(!f.ambito||f.ambito==='Nacional'||f.ambito===amb))){err('Esse dia já é feriado ou já foi dado.');return;}
+  const af=auDispAfetados(data,amb,false);
+  if(!confirm(`Dar ${auDMY(data)} (${nome}) a ${amb==='Nacional'?'toda a FJ':'quem está em '+amb}?\n\nO dia deixa de ser dia de trabalho: não gasta férias nem pede registo de ponto.${af.length?`\n${af.length} pedido(s) existente(s) incluem este dia e vão ser recalculados.`:''}`))return;
+  const btn=document.getElementById('au-disp-btn');btn.disabled=true;btn.textContent='A guardar…';
+  try{
+    const tp=await auGetListType(AU_FERIADOS_LIST);
+    const body={__metadata:{type:tp},Title:AU_DISP_PREFIXO+nome,Data:data+'T00:00:00Z',Ambito:amb};
+    try{await spWrite(`${SP}/_api/web/lists/getbytitle('${AU_FERIADOS_LIST}')/items`,body,'POST');}
+    catch(e1){delete body.Ambito;if(amb!=='Nacional')throw e1;await spWrite(`${SP}/_api/web/lists/getbytitle('${AU_FERIADOS_LIST}')/items`,body,'POST');}
+    AU_FERIADOS_DET.push({data,ambito:amb==='Nacional'?'Nacional':amb,nome:AU_DISP_PREFIXO+nome});
+    if(amb==='Nacional')AU_FERIADOS.push(data);
+    const n=await auDispRecalcular(af);
+    showNotif(`Dia ${auDMY(data)} dado a ${amb==='Nacional'?'toda a FJ':amb}.${n?` ${n} pedido(s) recalculado(s).`:''}`,'success');
+    document.getElementById('au-disp-data').value='';document.getElementById('au-disp-nome').value='';document.getElementById('au-disp-prev').innerHTML='';
+    await auDispLista();
+    auRefrescarEcrasDispensa();
+  }catch(e){err('Não consegui guardar: '+e.message);}
+  finally{btn.disabled=false;btn.textContent='Dar o dia';}
+}
+async function auDispRemover(id,data,amb){
+  if(!auSouPE())return;
+  const af=auDispAfetados(data,amb,true);
+  if(!confirm(`Remover esta dispensa (${auDMY(data)})?\nO dia volta a ser dia de trabalho${af.length?` e ${af.length} pedido(s) que o incluem voltam a descontá-lo`:''}.`))return;
+  try{
+    await spWrite(`${SP}/_api/web/lists/getbytitle('${AU_FERIADOS_LIST}')/items(${id})`,null,'DELETE');
+    const i=AU_FERIADOS_DET.findIndex(f=>f.data===data&&auEhDispensa(f)&&(f.ambito||'Nacional')===(amb||'Nacional'));
+    if(i>=0)AU_FERIADOS_DET.splice(i,1);
+    AU_FERIADOS=AU_FERIADOS_DET.filter(x=>!x.ambito||x.ambito==='Nacional').map(x=>x.data);
+    const n=await auDispRecalcular(af);
+    showNotif(`Dispensa removida.${n?` ${n} pedido(s) recalculado(s).`:''}`,'success');
+    await auDispLista();auDispPrever();
+    auRefrescarEcrasDispensa();
+  }catch(e){showNotif('Não consegui remover: '+e.message,'error');}
+}
+function auRefrescarEcrasDispensa(){
+  try{if(document.getElementById('au-page-mapa')?.classList.contains('active'))auRenderMapa();}catch(e){}
+  try{if(document.getElementById('au-page-dashboard')?.classList.contains('active'))auRenderDashboard();}catch(e){}
 }
 
 // ── Fase 50: aprovações em dois níveis ──
@@ -18930,7 +19642,7 @@ async function auLoadAll(){
   try{
     // Colaborador é campo Pessoa do SP — expande Title e EMail
     // Sem ColaboradorEmail nem AreaColaborador (não existem na lista)
-    const d=await spRead(`${SP}/_api/web/lists/getbytitle('${AU_LIST}')/items?$select=*,Colaborador/Title,Colaborador/EMail,AprovadorN1/Title,AprovadorN2/Title&$expand=Colaborador,AprovadorN1,AprovadorN2&$orderby=DataInicio desc&$top=500`);
+    const d=await spReadAll(`${SP}/_api/web/lists/getbytitle('${AU_LIST}')/items?$select=*,Colaborador/Title,Colaborador/EMail,AprovadorN1/Title,AprovadorN2/Title&$expand=Colaborador,AprovadorN1,AprovadorN2&$orderby=DataInicio desc&$top=1000`);
     AU_PEDIDOS=d.d.results.map(r=>{
       const colEmail=(r.Colaborador?.EMail||'').toLowerCase();
       const colNome=r.Colaborador?.Title||colEmail;
@@ -19024,6 +19736,7 @@ function auNav(page){
   if(page==='aprov-n1')auRenderN1();
   if(page==='aprov-n2')auRenderN2();
   if(page==='admin'){auRenderAdmin();auRenderAdminTable();}
+  if(page==='resumo')auResumoInit();
 }
 
 // ── Cálculo de dias úteis ──
@@ -19779,7 +20492,7 @@ function auRenderMapa(){
     <select class="flt" onchange="auMapaSet('area',this.value)"><option value="">Departamento: todos</option>${areas.map(a=>`<option ${a===_auMapa.area?'selected':''}>${a}</option>`).join('')}</select>
     ${plProjetos.length?`<select class="flt" onchange="auMapaSet('projeto',this.value)"><option value="">Projeto: todos</option>${plProjetos.map(p=>`<option value="${p.id}" ${String(p.id)===String(_auMapa.projeto)?'selected':''}>${p.nome}</option>`).join('')}</select>`:''}
     <div class="search-wrap"><span class="si">&#9906;</span><input type="text" placeholder="Pesquisar…" value="${(_auMapa.q||'').replace(/"/g,'&quot;')}" oninput="_auMapa.q=this.value;clearTimeout(window._auMapaT);window._auMapaT=setTimeout(auRenderMapa,250)"></div>
-    ${admin?`<span style="margin-left:auto;display:flex;gap:6px"><button class="btn btn-sm" onclick="auMapaExportarExcel()">Exportar Excel</button><button class="btn btn-sm btn-primary" onclick="auMapaExportarPDF()">Exportar PDF</button></span>`:''}
+    ${admin?`<span style="margin-left:auto;display:flex;gap:6px">${auSouPE()?'<button class="btn btn-sm" onclick="auDispAbrir()">Dar um dia a todos</button>':''}<button class="btn btn-sm" onclick="auMapaExportarExcel()">Exportar Excel</button><button class="btn btn-sm btn-primary" onclick="auMapaExportarPDF()">Exportar PDF</button></span>`:''}
   </div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--text2);margin:6px 0 10px">
     <span><span class="au-mp-leg" style="background:${AU_COR['Férias']}"></span>Férias</span>
@@ -19788,6 +20501,7 @@ function auRenderMapa(){
     <span><span class="au-mp-leg" style="background:${AU_COR.generica}"></span>Ausente (motivo reservado)</span>
     <span><span class="au-mp-leg" style="background:repeating-linear-gradient(45deg,#888 0 3px,#fff 3px 6px)"></span>Por aprovar (tracejado)</span>
     <span><span class="au-mp-leg" style="background:#eef0f4;border:1px solid #d5d9e2"></span>Fim de semana / feriado</span>
+    <span><span class="au-mp-leg" style="background:#DDD6FE;border:1px solid #C4B5FD"></span>Dia dado pela FJ</span>
     <span style="color:var(--text3)">Clica num dia livre da tua linha para pedir.</span>
   </div>`;
   if(!pessoas.length){wrap.innerHTML=bar+'<div class="empty">Sem colaboradores com este filtro.</div>';return;}
@@ -19834,7 +20548,7 @@ function auMapaMensalHtml(pessoas){
       }else if(u.email===me&&!nu&&d>=hoje){
         onclick=` onclick="auMapaPedirDia('${d}')"`;cls+=' liv';
       }
-      return `<td class="${cls}" title="${tit.replace(/"/g,'&quot;')}" style="${auMapaCorCelula(c,u.email)}"${onclick}></td>`;
+      return `<td class="${cls}" title="${tit.replace(/"/g,'&quot;')}" style="${auMapaCorCelula(c,u.email)}${auEhDispensa(c.fer)?'background:#DDD6FE;':''}"${onclick}></td>`;
     }).join('');
     return cab+`<tr><td class="au-mp-n" title="${u.email}">${u.titulo||u.email}${u.email===me?' <span style="color:var(--fj-orange)">●</span>':''}</td>${tds}<td class="au-mp-t">${usadosAno.used}/${usadosAno.direito}</td></tr>`;
   }).join('');
@@ -20151,7 +20865,7 @@ function auPontoEditarDia(d){
   auRenderPonto();
 }
 function auRenderPonto(){
-  const wrap=document.getElementById('au-ponto-wrap');if(!wrap)return;
+  const wrap=document.getElementById('au-ponto-wrap');if(!wrap||!_auPonto.per||!_auPonto.dia)return;
   const me=auMyEmail();const per=_auPonto.per;const d=_auPonto.dia;const ed=_auPonto.ed;
   const info=auInfoDia(me,d);
   const fecho=auFechoDe(me,per.key);
@@ -20206,7 +20920,7 @@ function auEditorHtml(me,d,info,ed,bloq){
   const dis=bloq?'disabled':'';
   const banner=[];
   if(bloq)banner.push('<div class="au-ban au-ban-r">Este mês já foi submetido: para alterar, pede ao teu aprovador que o devolva.</div>');
-  if(info.fer)banner.push(`<div class="au-ban">${info.fer.nome||'Feriado'} (feriado)</div>`);
+  if(info.fer)banner.push(auEhDispensa(info.fer)?`<div class="au-ban">${info.fer.nome.slice(AU_DISP_PREFIXO.length)} (dia dado pela FJ: não precisas de registar horas)</div>`:`<div class="au-ban">${info.fer.nome||'Feriado'} (feriado)</div>`);
   else if(info.wk)banner.push('<div class="au-ban">Fim de semana</div>');
   if(info.p&&(info.final||info.pend)&&info.diaCompleto)banner.push(`<div class="au-ban au-ban-b">${info.nota}. Não precisas de registar horas neste dia.</div>`);
   else if(info.p&&(info.final||info.pend))banner.push(`<div class="au-ban au-ban-b">${info.nota}</div>`);
@@ -20689,14 +21403,22 @@ async function auFolhaDevolver(){
     const fx=auFechoDe(me,per.key);
     if(!fx||fx.estado!=='Validado'){showNotif(`O mês de ${per.label} ainda não está validado. Só podes devolver a folha assinada depois da validação final.`,'error');btn.disabled=false;btn.textContent='Devolver';return;}
     const f=fx;
-    await uploadAttachment(AU_FECHO_LIST,f.id,file);
+    await uploadAttachment(AU_FECHO_LIST,f.id,file,true);
     const agora=new Date().toISOString();
     await auFechoSet(me,per.key,{FolhaDevolvidaEm:agora});
     f.devolvidaEm=agora;f.anexos=true;
     showNotif(`Folha de ${per.label} devolvida. Obrigado!`,'success');
     auMiniFechar();
-    if(_auPonto.per?.key===per.key)await auFechoCarregar([auPeriodoAnterior(_auPonto.per).key,_auPonto.per.key],false);
-    auRenderPonto();
+    // Fase 85: a folha já ficou guardada; atualizar o ecrã nunca pode mostrar "Erro ao devolver" (antes, a partir do
+    // Arquivo de folhas, auRenderPonto() falhava por o "O meu ponto" nunca ter sido aberto)
+    try{
+      const arq=document.getElementById('au-arquivo-wrap');
+      if(arq&&arq.closest('.au-page')?.classList.contains('active'))await auArquivoInit();
+      else if(_auPonto.per&&_auPonto.dia){
+        if(_auPonto.per.key===per.key)await auFechoCarregar([auPeriodoAnterior(_auPonto.per).key,_auPonto.per.key],false);
+        auRenderPonto();
+      }
+    }catch(e2){console.warn('auFolhaDevolver: atualizar ecrã',e2);}
   }catch(e){showNotif('Erro ao devolver a folha: '+e.message,'error');btn.disabled=false;btn.textContent='Devolver';}
 }
 // Lembrete (pop-up) enquanto a folha do último período fechado não for devolvida
