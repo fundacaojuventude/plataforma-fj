@@ -424,6 +424,8 @@ tr:hover td{background:var(--bg3)}
 .ifm-btn-p{border:1px solid var(--border2);background:var(--bg2);border-radius:6px;font-size:11px;padding:2px 6px;cursor:pointer;color:var(--text2);font-family:inherit}
 .ifm-btn-p.on{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
 .ifm-ct-row{display:grid;grid-template-columns:1.2fr 1fr 1.3fr 1fr 28px;gap:6px;margin-bottom:6px}
+.ifm-fm-row{display:grid;grid-template-columns:1fr 28px;gap:6px;margin-bottom:6px;max-width:420px}
+.ifm-fm-row input{padding:7px 8px;border:1px solid var(--border2);border-radius:6px;font-size:12px;background:var(--bg2);color:var(--text);font-family:inherit;min-width:0}
 .ifm-ct-row input{padding:7px 8px;border:1px solid var(--border2);border-radius:6px;font-size:12px;background:var(--bg2);color:var(--text);font-family:inherit;min-width:0}
 .ifm-lbl{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .ifm-in{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:8px;font-size:13px;font-family:inherit;color:var(--text);background:var(--bg2);box-sizing:border-box}
@@ -2029,8 +2031,10 @@ th.au-mp-n{background:var(--bg3)}
             <div><label class="ifm-lbl">Nº de turmas</label><input id="ifm-turmas" type="number" min="0" class="ifm-in"></div>
             <div><label class="ifm-lbl">Ano(s) de escolaridade</label><input id="ifm-anos" class="ifm-in" placeholder="Ex.: 5.º e 6.º"></div>
             <div><label class="ifm-lbl">Fase</label><select id="ifm-fase" class="ifm-in"></select></div>
-            <div><label class="ifm-lbl">Formador atribuído</label><input id="ifm-formador" class="ifm-in"></div>
             <div><label class="ifm-lbl">Responsável FJ pela escola</label><select id="ifm-resp" class="ifm-in"></select></div>
+            <div style="grid-column:1/-1"><label class="ifm-lbl">Formadores atribuídos</label>
+              <div id="ifm-formadores"></div>
+              <button class="btn btn-sm" type="button" onclick="ifmAddFormador()">+ Formador</button></div>
             <div style="grid-column:1/-1;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 10px">
               <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#92400E;cursor:pointer"><input type="checkbox" id="ifm-espera" onchange="ifmEsperaForm()"> ⏸ Em espera (a escola fica na fase atual, marcada como parada)</label>
               <input id="ifm-motivo" class="ifm-in" style="margin-top:6px;display:none" placeholder="Motivo da espera (obrigatório)">
@@ -6988,7 +6992,7 @@ function ifmCartaoHTML(e,mobile){
     <div class="kb-card-t">🏫 ${kbEsc(e.titulo)}</div>
     ${loc?`<div class="kb-card-m">📍 ${kbEsc(loc)}</div>`:''}
     ${dim?`<div class="kb-card-m">${kbEsc(dim)}</div>`:''}
-    <div class="kb-card-m">${e.formador?'🎓 '+kbEsc(e.formador):(e.col==='formador'?'<span class="kb-tag r">Sem formador</span>':'<span style="color:var(--text3)">Sem formador</span>')}</div>
+    <div class="kb-card-m">${e.formador?'🎓 '+kbEsc(ifmFormadoresDe(e.formador).join(', ')):(e.col==='formador'?'<span class="kb-tag r">Sem formador</span>':'<span style="color:var(--text3)">Sem formador</span>')}</div>
     ${e.resp?`<div class="kb-card-m">Resp. FJ: ${kbEsc(e.resp)}</div>`:''}
     ${e.espera?`<div class="kb-motivo" title="Motivo da espera">⏸ Em espera${e.motivo?': '+kbEsc(e.motivo):''}</div>`:''}
     <div class="kb-card-f">
@@ -7010,7 +7014,7 @@ function ifmListaHTML(lista){
     <tr style="cursor:pointer" onclick="ifmAbrirForm(${e.id})">
       <td><strong>${kbEsc(e.titulo)}</strong></td><td>${kbEsc(e.regiao)||'—'}</td><td>${kbEsc(e.concelho)||'—'}</td>
       <td>${kbEsc(ifmNomeCol(e.col))}</td><td>${e.alunos==null?'—':e.alunos}</td><td>${e.turmas==null?'—':e.turmas}</td>
-      <td>${kbEsc(e.formador)||'—'}</td><td>${kbEsc(e.resp)||'—'}</td><td>${ifmDias(e.dataCol)} d</td>
+      <td>${kbEsc(ifmFormadoresDe(e.formador).join(', '))||'—'}</td><td>${kbEsc(e.resp)||'—'}</td><td>${ifmDias(e.dataCol)} d</td>
       <td>${e.espera?`<span class="kb-tag a" title="${kbEsc(e.motivo)}">⏸ ${kbEsc(e.motivo)||'Em espera'}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
@@ -7073,6 +7077,11 @@ function ifmCtLinha(c){
   c=c||{};
   return `<div class="ifm-ct-row"><input data-ct="nome" placeholder="Nome" value="${kbEsc(c.nome||'')}"><input data-ct="cargo" placeholder="Cargo" value="${kbEsc(c.cargo||'')}"><input data-ct="email" placeholder="Email" value="${kbEsc(c.email||'')}"><input data-ct="tel" placeholder="Telefone" value="${kbEsc(c.tel||'')}"><button class="btn btn-sm" type="button" title="Remover contacto" onclick="this.parentElement.remove()">✕</button></div>`;
 }
+// formadores: guardados na coluna Formador (texto) separados por "; "
+function ifmFormadoresDe(txt){return String(txt||'').split(/\s*;\s*/).map(x=>x.trim()).filter(Boolean);}
+function ifmFmLinha(nome){return `<div class="ifm-fm-row"><input data-fm placeholder="Nome do formador" value="${kbEsc(nome||'')}"><button class="btn btn-sm" type="button" title="Remover formador" onclick="this.parentNode.remove()">×</button></div>`;}
+function ifmAddFormador(){el('ifm-formadores').insertAdjacentHTML('beforeend',ifmFmLinha());el('ifm-formadores').lastElementChild.querySelector('input').focus();}
+function ifmLerFormadores(){return [...document.querySelectorAll('#ifm-formadores input[data-fm]')].map(i=>i.value.replace(/;/g,',').trim()).filter(Boolean).join('; ');}
 function ifmAddContacto(){el('ifm-contactos').insertAdjacentHTML('beforeend',ifmCtLinha());}
 function ifmEsperaForm(){el('ifm-motivo').style.display=el('ifm-espera').checked?'block':'none';}
 function ifmAbrirForm(id){
@@ -7088,7 +7097,7 @@ function ifmAbrirForm(id){
   el('ifm-anos').value=e?e.anos:'';
   el('ifm-fase').innerHTML=IFM_COLS.map(c=>`<option value="${c.k}">${kbEsc(c.nome)}</option>`).join('');
   el('ifm-fase').value=e?e.col:'espera';
-  el('ifm-formador').value=e?e.formador:'';
+  el('ifm-formadores').innerHTML=(e&&e.formador?ifmFormadoresDe(e.formador):['']).map(ifmFmLinha).join('');
   const nomes=(fjUtilizadores||[]).map(u=>u.titulo).filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt'));
   if(e&&e.resp&&!nomes.includes(e.resp))nomes.push(e.resp);
   el('ifm-resp').innerHTML='<option value="">— Sem responsável —</option>'+nomes.map(n=>`<option value="${kbEsc(n)}">${kbEsc(n)}</option>`).join('');
@@ -7122,7 +7131,7 @@ async function ifmGuardar(){
   const btn=el('ifm-btn-save');btn.disabled=true;btn.textContent='A guardar…';
   try{
     const body=Object.assign(await ifmTipoLista(IFM_ESC),{Title:nome,Concelho:gv('ifm-concelho').trim(),Regiao:gv('ifm-regiao'),
-      NAlunos:num('ifm-alunos'),NTurmas:num('ifm-turmas'),AnosEscolaridade:gv('ifm-anos').trim(),Formador:gv('ifm-formador').trim(),
+      NAlunos:num('ifm-alunos'),NTurmas:num('ifm-turmas'),AnosEscolaridade:gv('ifm-anos').trim(),Formador:ifmLerFormadores(),
       ResponsavelFJ:resp,ResponsavelEmail:u?(u.email||''):'',Notas:gv('ifm-notas'),Contactos:JSON.stringify(ifmLerContactos()),
       Coluna:fase,EmEspera:espera,MotivoEspera:espera?motivo:''});
     const faseMudou=!e||e.col!==fase,esperaMudou=!!(e&&e.espera)!==espera||(!e&&espera);
