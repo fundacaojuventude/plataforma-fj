@@ -18587,10 +18587,12 @@ function gfRenderAprovacoes() {
         const isAltFinanceiro = altDep === 'Financeiro';
         const diretorAltArea = gfGetDiretorArea(altDep);
         const diretorAltNome = a.aprovDirNome || diretorAltArea?.titulo || 'Diretor de Área';
-        const podeAprovarDir = (_financeRole === 'area_director' || _financeRole === 'pca' || _financeRole === 'pe' || _financeRole === 'pe') && !aprovDir && gfIsMyDepartamento(altDep);
         const isBancoGlobal = a.titulo?.includes('Banco Global');
-        const podeAprovarDF = _financeRole === 'df' && (isAltFinanceiro || isBancoGlobal ? true : aprovDir);
         const isPE = _financeRole === 'pe';
+        // O PE dá a aprovação final no lugar da Dir. Financeira (como nas solicitações)
+        const peFinal = isPE && (aprovDir || isAltFinanceiro);
+        const podeAprovarDir = (_financeRole === 'area_director' || _financeRole === 'pca' || _financeRole === 'pe') && !aprovDir && gfIsMyDepartamento(altDep) && !peFinal;
+        const podeAprovarDF = (_financeRole === 'df' && (isAltFinanceiro || isBancoGlobal ? true : aprovDir)) || peFinal;
         
         return `
         <div class="card" style="margin-bottom:10px">
@@ -18625,7 +18627,7 @@ function gfRenderAprovacoes() {
               ${isBancoGlobal && _financeRole === 'df' ? `<span style="font-size:12px;color:#10B981">✓ Auto-aprovado</span>` : ''}
               ${!isBancoGlobal && podeAprovarDir ? `<button class="btn btn-sm" style="background:#10B981;color:white" onclick="gfAprovarAlteracao(${a.id})">Aprovar</button>` : ''}
               ${!isBancoGlobal && podeAprovarDF ? `<button class="btn btn-sm" style="background:#10B981;color:white" onclick="gfAprovarAlteracao(${a.id})">Aprovar (Final)</button>` : ''}
-              ${isPE && !isBancoGlobal ? `<span style="font-size:12px;color:#8B5CF6;font-weight:500">👁️ Visualização PE</span>` : ''}
+              ${isPE && !isBancoGlobal && !podeAprovarDir && !podeAprovarDF ? `<span style="font-size:12px;color:#8B5CF6;font-weight:500">👁️ Visualização PE</span>` : ''}
               ${!isBancoGlobal && !podeAprovarDir && !podeAprovarDF && !isPE ? `<span style="font-size:12px;color:var(--text3)">Aguarda ${aprovDir ? 'DF' : 'Diretor'}</span>` : ''}
             </div>
           </div>
@@ -18646,6 +18648,22 @@ async function gfAprovarAlteracao(id) {
     const alt = GF_ALTERACOES.find(a => a.id === id);
     if (!alt) throw new Error('Alteração não encontrada');
     
+    // PE: aprovação final no lugar da Dir. Financeira (alteração já aprovada pelo Diretor de Área, ou de projeto do Financeiro)
+    if (_financeRole === 'pe' && (alt.estado === 'Aprovado Dir.' || (alt.estado === 'Pendente' && gfIsProjetoFinanceiro(alt.destProjetoId)))) {
+      const uid = await getCurrentUserId();
+      const agora = new Date().toISOString();
+      const bodyPE = {
+        __metadata: { type: 'SP.Data.FJ_x005f_AlteracoesOrcamentaisListItem' },
+        AprovDFId: uid, DataAprovDF: agora, AprovPEId: uid, Estado: 'Aprovado'
+      };
+      await spWrite(`${SP}/_api/web/lists/getbytitle('FJ_AlteracoesOrcamentais')/items(${id})`, bodyPE, 'MERGE');
+      await gfAplicarAlteracaoOrcamental(alt);
+      showNotif('Alteração aprovada! Os valores das rubricas foram atualizados.', 'success');
+      await gfRecarregar(['alteracoes', 'origens', 'rubricas', 'rubricasAno']);
+      gfRender();
+      return;
+    }
+
     // VALIDAÇÃO: Diretor de Área (ou PCA com dept operacional) só pode aprovar do seu departamento
     if (_financeRole === 'area_director' || _financeRole === 'pca' || _financeRole === 'pe') {
       const altProj = GF_PROJETOS.find(p => p.id === alt.destProjetoId);
